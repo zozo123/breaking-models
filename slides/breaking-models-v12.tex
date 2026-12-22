@@ -258,10 +258,10 @@ def can_auto_refund(amount: float, order_status: str) -> bool:
     \begin{column}{0.49\textwidth}
       {\fontsize{8.2}{10}\selectfont\bfseries\color{Muted}READ-ONLY SPEC \;\textperiodcentered\; \texttt{test\_refund\_policy.py}}
 \begin{lstlisting}[language=Python, basicstyle=\ttfamily\fontsize{5.5}{7.0}\selectfont\color{Ink}, framesep=3pt, xleftmargin=4pt, xrightmargin=4pt]
-def test_never_delivered_under_cap():
+def test_never_delivered_under_cap_allowed():
     assert can_auto_refund(18.50, "never_delivered") is True
 
-def test_over_cap_escalated():
+def test_over_cap_escalated_to_human():
     assert can_auto_refund(50.00, "never_delivered") is False
 
 def test_delivered_uppercase_blocked():
