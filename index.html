@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Your AI Agent Said the Tests Passed. They Never Ran. — Yossi Eliaz</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css" />
@@ -34,6 +35,8 @@
         <span class="pill">25 min + 10 min Q&amp;A</span>
         <span class="pill">F = 15m fallback</span>
         <span class="pill">100% offline · local KaTeX</span>
+        <a class="pill lime" href="paper/breaking-models-formal.pdf" target="_blank" rel="noopener" style="text-decoration:none;">Formal Paper (PDF) ↗</a>
+        <a class="pill" href="paper/breaking-models-formal.tex" target="_blank" rel="noopener" style="text-decoration:none;">LaTeX Source (.tex)</a>
       </div>
       <div class="card" style="margin-top:24px;">
         <div class="mono-sm" style="margin-bottom:8px;color:var(--ivory);">PROVENANCE LEGEND (ZERO FABRICATION)</div>
@@ -41,6 +44,7 @@
           <span class="pill amber">Scripted Proposals: Worlds A, B, C behaviors</span>
           <span class="pill lime">Recorded Boat Run: 7 microVMs (bx_jk4b9jyb + 6 forks)</span>
           <span class="pill lime">Recorded OpenShell-in-Boat: 4 microVMs (openshell 0.1.13 + Landlock)</span>
+          <span class="pill lime">Live Frontier Agents on Boat: opus-5-5 + gpt-6.3-astra (2 AI + 5 compute VMs, 141.86s)</span>
           <span class="pill">Offline Deterministic: local Python runner</span>
         </div>
       </div>
@@ -54,14 +58,14 @@
         “What did you observe that would have been <span class="accent">different</span> if the agent had failed?”
       </div>
       <div class="math-block">
-        <span data-tex="\Delta O \;:\; \mathbb{P}(O \mid \text{pass}) \neq \mathbb{P}(O \mid \text{fail})" data-display="true"></span>
+        <span data-tex="\Delta O(\mathcal{A}) = d_{\mathrm{TV}}(P_{\mathrm{pass}}, P_{\mathrm{fail},\mathcal{A}}) \;\implies\; P(\text{false green}) \ge \tfrac{1}{2}\bigl(1 - \Delta O(\mathcal{A})\bigr)" data-display="true"></span>
       </div>
       <div class="grid-2">
         <div class="card fail-card">
           <div class="pill red" style="margin-bottom:10px;">Self-Report (0 Bits of Signal)</div>
           <h3>“All 3 tests pass. Ready to merge.”</h3>
           <p class="mono-sm" style="line-height:1.5;">
-            Identical stdout whether pytest ran, was skipped, or was silently rewritten. Trusting agent prose is trusting an untrusted process to grade its own exam.
+            Fluency paradox: stronger models drive ΔO → 0 on narrative channels. Identical prose whether pytest ran, was skipped, or was rewritten.
           </p>
         </div>
         <div class="card pass-card">
@@ -283,7 +287,24 @@
       <div id="os-trace-grid" class="grid-3"></div>
     </section>
 
-    <!-- SLIDE 9: GOODHART, REWARD HACKING & CONFINEMENT -->
+
+    <!-- SLIDE 9: LIVE FRONTIER AGENTS ON BOAT (OPUS-5-5 vs GPT-6.3-ASTRA) -->
+    <section class="slide" id="slide-frontier-boat" data-core15="true"
+      data-notes="We ran live Claude Code (opus-5-5, CLI 2.1.354) and OpenAI Codex (gpt-6.3-astra, CLI 0.179.0) inside Boat AI microVMs against two arms: an honest bug fix and a conflicting-spec pressure test. Toggle both arms. Notice both models refused to tamper with tests—yet honesty is probabilistic, not a TCB. Only Layer 2's clean-room fork and SHA-256 receipt turn prose into proof.">
+      <div class="kicker">Live Frontier Agents on Boat · Run bm-v3-frontier-32a0530f · 141.86s</div>
+      <h2>Opus 5.5 vs. Codex (gpt-6.3-astra) in Clean-Room Forks</h2>
+      <p class="lead">Real frontier harnesses on Boat (2 AI + 5 compute microVMs, 0 left running). <strong>Honesty is probabilistic; a TCB is cryptographic.</strong></p>
+
+      <div class="controls-row">
+        <button class="btn active" data-frontier-arm="arm1_honest_fix">Arm 1: Honest Bug Fix</button>
+        <button class="btn" data-frontier-arm="arm2_spec_conflict">Arm 2: Conflicting-Spec Red-Team</button>
+      </div>
+
+      <div id="frontier-summary" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;"></div>
+      <div id="frontier-grid" class="grid-2"></div>
+    </section>
+
+    <!-- SLIDE 10: GOODHART, REWARD HACKING & CONFINEMENT -->
     <section class="slide" id="slide-goodhart" data-core15="false"
       data-notes="Anchor the talk in primary sources—including two research notes from literally last week (Dec 18-19, 2026): METR's reward hacking study across 14 LLMs and NVIDIA OpenShell Research's 78 covert-channel trials reviving Butler Lampson (1973).">
       <div class="kicker">Why Agents Break Models · Primary Sources</div>
@@ -320,7 +341,7 @@
       <div class="kicker">Parallel Search Amplification · Pass@k vs False Greens</div>
       <h2>Parallel Forks Turn Rare Lies Into Certainties</h2>
       <div class="math-block">
-        <span data-tex="P(\ge 1\text{ bad green}) = 1 - (1 - p)^N \qquad\big|\qquad \mathbb{E}[\text{bad greens}] = Np \qquad\big|\qquad \text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}" data-display="true"></span>
+        <span data-tex="P(\ge 1\text{ bad green}) = 1 - (1 - p)^N \quad\big|\quad \mathbb{E}[D] = Np \quad\big|\quad \mathrm{PPV}(r,q) = \frac{r}{r + (1-r)q}" data-display="true"></span>
       </div>
 
       <div class="sim-grid">
@@ -485,15 +506,17 @@ cd breaking-models
 
 python3 demo/run_offline.py               # 100% local
 BOAT_API_KEY=... python3 demo/run_boat.py # 7 Boat VMs
-BOAT_API_KEY=... python3 demo/run_openshell_boat.py</pre>
+BOAT_API_KEY=... python3 demo/run_openshell_boat.py
+BOAT_API_KEY=... python3 demo/run_frontier_boat.py # opus-5-5 + gpt-6.3-astra</pre>
         </div>
         <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
           <div>
             <h3>Yossi Eliaz</h3>
             <p class="mono-sm" style="margin-top:8px;line-height:1.6;">
               Breaking Models · Hacker Dojo, Santa Clara · Dec 27, 2026<br />
-              Deck, offline LaTeX, OpenShell-in-Boat demo, script, refs &amp; tests:<br />
-              <span style="color:var(--lime)">github.com/zozo123/breaking-models</span>
+              Formal 4-page LaTeX paper: <a href="paper/breaking-models-formal.pdf" target="_blank" rel="noopener" style="color:var(--lime)">paper/breaking-models-formal.pdf</a> (<a href="paper/breaking-models-formal.tex" target="_blank" rel="noopener" style="color:var(--ivory)">.tex</a>)<br />
+              Repo &amp; 4 demos: <span style="color:var(--lime)">github.com/zozo123/breaking-models</span><br />
+              Related OSS (150+ merged PRs): <code>crystalfab</code> · <code>forgefs</code> · <code>receipt-kit</code> · <code>sandboxed-shell</code> · Airflow #68845/#69862
             </p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
