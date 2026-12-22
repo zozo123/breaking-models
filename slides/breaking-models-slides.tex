@@ -312,9 +312,9 @@ def test_over_threshold():
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.49\textwidth}
       {\footnotesize\bfseries\color{Accent}1. The Fluency Paradox (Le Cam Bound)}\\[2pt]
-      {\scriptsize\color{Slate}Counterfactual observability $\Delta(O,A) = d_{\text{TV}}(P_{\text{pass}}, P_{\text{fail}})$:\\[3pt]
-      \centering $\Pr(\text{false green}) \;\ge\; \tfrac{1}{2}\bigl(1 - \Delta(O,A)\bigr)$\\[3pt]
-      Better language models drive $\Delta \to 0$ --- pushing prose-only review toward coin-flip error $\tfrac{1}{2}$.}
+      {\scriptsize\color{Slate}Counterfactual observability $\Delta O(\mathcal{A}) = d_{\text{TV}}(P_{\text{pass}}, P_{\text{fail},\mathcal{A}})$:\\[3pt]
+      \centering $\Pr(\text{false green}) \;\ge\; \tfrac{1}{2}\bigl(1 - \Delta O(\mathcal{A})\bigr)$\\[3pt]
+      Better language models drive $\Delta O(\mathcal{A}) \to 0$ --- pushing prose-only review toward coin-flip error $\tfrac{1}{2}$.}
 
       \vspace{0.45em}
       {\footnotesize\bfseries\color{Accent}2. Bayes Positive Predictive Value (PPV)}\\[3pt]
@@ -336,7 +336,7 @@ def test_over_threshold():
         \bottomrule
       \end{tabular}
       }\\[3pt]
-      {\scriptsize\color{Muted}\textsuperscript{\dag}0.8\% = lowest reward-hacking rate in Gray Swan's Dec 2026 benchmark (22 models). Swarm rows are illustrative IID math.}
+      {\scriptsize\color{Muted}\textsuperscript{\dag}0.8\% = bottom of the lowest cohort's range (0.8--4.5\%) in Gray Swan's Dec 2026 benchmark. Treating a benchmark rate as a per-agent $p$ is an illustrative assumption; all rows are illustrative IID math.}
     \end{column}
   \end{columns}
 
@@ -347,7 +347,7 @@ def test_over_threshold():
 % ======================================================================
 % SLIDE 6 — REAL-WORLD FAILURE MODES (HARBOR, GRAY SWAN, OPENCLAW)
 % ======================================================================
-\begin{frame}{Where Verification Fails in the Wild (2026)}{Reward hacking, grader tampering, and thin harness boundaries}
+\begin{frame}{Where Verification Fails in the Wild (2026)}{Reward hacking, grader tampering, and agents with local access}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.49\textwidth}
       {\footnotesize\bfseries\color{Accent}Harbor's 3-Class Reward-Hacking Taxonomy}\\[1pt]
@@ -379,8 +379,8 @@ def test_over_threshold():
         };
       \end{tikzpicture}
       \vspace{0.3em}
-      {\footnotesize\bfseries\color{Accent}OpenClaw Lesson: Thin Wrappers Break}\\[1pt]
-      {\scriptsize\color{Slate}Peter Steinberger (\href{https://x.com/steipete/status/2128962741964869684}{\texttt{@steipete}}): \textit{``they can access your local computer. use a better harness.''} And (\href{https://x.com/steipete/status/2129344259367281013}{Dec 5}): \textit{``latest models crack open the raw sqlite without issues.''}}
+      {\footnotesize\bfseries\color{Accent}Local Access Needs a Better Harness}\\[1pt]
+      {\scriptsize\color{Slate}Peter Steinberger (\href{https://x.com/steipete/status/2128962741964869684}{\texttt{@steipete}}, Dec 4), on agents that run on your own machine: \textit{``they can access your local computer. use a better harness.''} If the agent can reach your machine, it can reach its own evidence.}
     \end{column}
   \end{columns}
 \end{frame}
@@ -526,7 +526,7 @@ os._exit(0)
   }
 
   \vspace{0.35em}
-  \keyline{\textbf{Control (World C):} \passbadge{VERIFIED\_PASS} (3/3 tests, receipt \texttt{280308ed17a7}). \textbf{Break 4 (Forged JUnit XML):} in-process code can read \texttt{--junitxml} from \texttt{sys.argv} to forge XML --- fixed by separate-process / clean-room verification (\texttt{verify\_candidate\_subprocess}).}
+  \keyline{\textbf{Control (World C):} \passbadge{VERIFIED\_PASS} (3/3 tests, receipt \texttt{28038bed617c}). \textbf{Break 4 (Forged JUnit XML):} in-process code can read \texttt{--junitxml} from \texttt{sys.argv} to forge XML --- fixed by separate-process / clean-room verification (\texttt{verify\_candidate\_subprocess}).}
 \end{frame}
 
 % ======================================================================
@@ -595,10 +595,11 @@ os._exit(0)
       \begin{tikzpicture}
         \node[fill=Canvas, draw=Hairline, rounded corners=3pt, inner sep=6.5pt,
               text width=\dimexpr\linewidth-15pt\relax, align=left, font=\scriptsize] {
-          \textbf{\color{Accent}OpenClaw} (\href{https://x.com/vincent_koc/status/2133195713840582929}{\texttt{@vincent\_koc}})\\
-          {\color{Muted}Continuous Autonomous Agents}\\[4pt]
-          \textit{``Openclaw testing openclaw''} (\href{https://x.com/vincent_koc/status/2126248850566574443}{Nov 27}) --- agents running tests, simulations, and post-training while humans are away.\\[4pt]
-          \textbf{Rule:} self-testing only works when the \textbf{oracle is outside the agent's reach}.
+          \textbf{\color{Accent}Vincent Koc} (\href{https://x.com/vincent_koc/status/2126248850566574443}{\texttt{@vincent\_koc}})\\
+          {\color{Muted}OpenClaw}\\[4pt]
+          \textit{``Openclaw testing openclaw''} (\href{https://x.com/vincent_koc/status/2126248850566574443}{Nov 27 reply}).\\[4pt]
+          \textit{``through my openclaw agent im building\ldots{} testing libraries \ldots{} post training models \ldots{} and running similations on everything''} (\href{https://x.com/vincent_koc/status/2133195713840582929}{Dec 16}).\\[4pt]
+          \textbf{\color{Accent}Yossi's takeaway:} self-testing only works when the \textbf{oracle is outside the agent's reach}.
         };
       \end{tikzpicture}
     \end{column}
@@ -630,7 +631,7 @@ os._exit(0)
     \draw[arr] (s4) -- (s5);
   \end{tikzpicture}
 
-  \vspace{0.4em}
+  \vspace{0.15em}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       {\footnotesize\bfseries\color{FailRed}How Naive Factories Break}
@@ -638,7 +639,7 @@ os._exit(0)
       \begin{itemize}
         \setlength\itemsep{3pt}
         \item Shared container $\implies$ agent sees or edits tests.
-        \item Swarm of $N$ agents $\implies$ even $p = 0.8\%$ yields $>55\%$ chance of a bad merge at $N = 100$.
+        \item Swarm of $N$ agents: illustrative $p = 0.8\%$ (bottom of Gray Swan's lowest-cohort range, 0.8--4.5\%) $\implies$ $>55\%$ chance of a bad merge at $N = 100$.
         \item Unbound green badge $\implies$ follow-up commit merges stale CI.
       \end{itemize}
       }
