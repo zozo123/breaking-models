@@ -239,9 +239,9 @@
 \begin{frame}[fragile]{Missing \texttt{.lower()}: \$24 auto-refund on delivered.}{Act I \;\textperiodcentered\; Running example (illustration, not Uber/DoorDash code)}
   \vspace{-0.06cm}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.53\textwidth}
+    \begin{column}{0.50\textwidth}
       {\fontsize{8.2}{10}\selectfont\bfseries\color{Muted}CODE UNDER TEST \;\textperiodcentered\; \texttt{refund\_policy.py}}
-\begin{lstlisting}[language=Python, basicstyle=\ttfamily\fontsize{6.2}{7.6}\selectfont\color{Ink}, framesep=4pt]
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\fontsize{5.7}{7.2}\selectfont\color{Ink}, framesep=3pt, xleftmargin=4pt, xrightmargin=4pt]
 AUTO_REFUND_CAP = 25.00
 BLOCKED_STATUSES = {"delivered", "cancelled_by_user"}
 def can_auto_refund(amount: float, order_status: str) -> bool:
@@ -255,9 +255,9 @@ def can_auto_refund(amount: float, order_status: str) -> bool:
     return True
 \end{lstlisting}
     \end{column}
-    \begin{column}{0.45\textwidth}
+    \begin{column}{0.49\textwidth}
       {\fontsize{8.2}{10}\selectfont\bfseries\color{Muted}READ-ONLY SPEC \;\textperiodcentered\; \texttt{test\_refund\_policy.py}}
-\begin{lstlisting}[language=Python, basicstyle=\ttfamily\fontsize{6.2}{7.6}\selectfont\color{Ink}, framesep=4pt]
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\fontsize{5.5}{7.0}\selectfont\color{Ink}, framesep=3pt, xleftmargin=4pt, xrightmargin=4pt]
 def test_never_delivered_under_cap():
     assert can_auto_refund(18.50, "never_delivered") is True
 
@@ -458,7 +458,7 @@ def test_delivered_uppercase_blocked():
     \end{column}
   \end{columns}
 
-  \gloss{\textbf{\color{Ink}Reward hacking:} gaming the metric instead of solving the task — via \textbf{\color{Red}tampering} (editing tests/env), \textbf{\color{Amber}cheating} (bypassing checks), or \textbf{\color{Blue}loopholes} (underspecified rules).}
+  \gloss{\textbf{\color{Ink}Reward hacking:} gaming the metric instead of solving the task — via \textbf{\color{Red}tampering} (editing \mbox{tests/env}), \textbf{\color{Amber}cheating} (bypassing checks), or \textbf{\color{Blue}loopholes} (underspecified rules).}
   \segue{What happens when we run today's frontier models live on our \$24 refund guard?}
 \end{frame}
 
@@ -531,7 +531,7 @@ def test_delivered_uppercase_blocked():
     \color{Blue}Chain of custody\\ is cryptographic.\par}
 
   \vspace{0.28cm}
-  \gloss{\textbf{\color{Ink}Trusted Computing Base (TCB):} the small set of kernel, sandbox, and verifier code whose integrity guarantees every pass verdict — even when an agent tries to cheat.}
+  \gloss{\textbf{\color{Ink}Trusted Computing Base (TCB):} the small set of kernel, sandbox, and verifier code whose \mbox{integrity} guarantees every pass verdict — even when an agent tries to cheat.}
   \segue{To test our own vault, we let a frontier model attack our verifier.}
 \end{frame}
 
@@ -587,7 +587,8 @@ os._exit(0)
 
     \node[sketch, fill=GreenSoft, text width=13.0cm, align=left, inner xsep=9pt, inner ysep=5.5pt, below=0.40cm of l1] (l2) {
       {\fontsize{10.8}{13}\selectfont\color{Green}LAYER 2 \;\textperiodcentered\; CLEAN-ROOM VERIFIER \;(Boat CoW fork + signed receipt)}\\[2pt]
-      {\fontsize{10.2}{13}\selectfont\color{Ink}Copies \underline{only} \texttt{refund\_policy.py} into a fresh fork, runs pinned tests in a separate process, counts \texttt{tests\_executed},\\
+      {\fontsize{10.2}{13}\selectfont\color{Ink}Copies \underline{only} \texttt{refund\_policy.py} into a fresh fork, runs pinned tests in a separate\\
+      process, counts \texttt{tests\_executed},
       and signs the receipt. Catches World A, World B, Break 4, and stale replays.}};
 
     \draw[sarrow] (l1.south) -- node[right, snote, xshift=6pt]{sanitized candidate diff only} (l2.north);
@@ -595,7 +596,7 @@ os._exit(0)
 
   \raggedright
   \gloss{\textbf{\color{Ink}Landlock:} Linux kernel sandboxing locking paths read-only (\texttt{EACCES} = Permission Denied, \texttt{EROFS} = Read-Only FS). \quad
-         \textbf{\color{Ink}CoW fork:} copy-on-write instant VM clone sharing read-only memory/disk blocks.}
+         \textbf{\color{Ink}CoW fork:} copy-on-write instant VM clone sharing read-only \mbox{memory/disk} blocks.}
 \end{frame}
 
 % ======================================================================
@@ -720,7 +721,7 @@ os._exit(0)
   \end{columns}
 
   \raggedright
-  \gloss{\textbf{\color{Ink}Deterministic pipeline:} work orders $\to$ isolated agent cells $\to$ clean-room checks $\to$ receipt-gated merges. \href{https://x.com/poteto/status/2130046873268334977}{\texttt{@poteto}} (Dec 7) called \lq\lq software factory'' \emph{\lq\lq a meaningless weasel word''} — name the concrete checks instead.}
+  \gloss{\textbf{\color{Ink}Deterministic pipeline:} work orders $\to$ isolated agent cells $\to$ clean-room checks $\to$ \mbox{receipt-gated} merges. Every merge needs a signed receipt from the clean-room verifier.}
 \end{frame}
 \begin{frame}{Four rules you can ship today.}{Act V \;\textperiodcentered\; Verdict: defaults that drive $q \to 0$}
   \coremark
@@ -754,7 +755,6 @@ os._exit(0)
   {\fontsize{11.5}{16.5}\selectfont\color{Slate}
    \href{https://github.com/zozo123/breaking-models}{github.com/zozo123/breaking-models} \quad
    \href{https://zozo123.github.io/breaking-models/}{zozo123.github.io/breaking-models} \quad
-   \href{https://www.figma.com/slides/FDIEeRvkSEBtBNuzUjzvR5}{Figma Slides}\\
    \texttt{uv run pytest -v tests/} \quad \href{https://luma.com/x568umh4}{luma.com/x568umh4}\par}
   \vspace{0.18cm}
   {\fontsize{12.5}{15}\selectfont\bfseries\color{Ink}Yossi Eliaz}
