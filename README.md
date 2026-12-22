@@ -1,64 +1,46 @@
-# Breaking Models — Your AI Agent Said the Tests Passed. They Never Ran.
+# Your AI Agent Said the Tests Passed. They Never Ran.
 
-**Speaker:** Yossi Eliaz  
-**Event:** [Breaking Models](https://luma.com/x568umh4) · Hacker Dojo, Santa Clara · Dec 27, 2026  
+**Breaking Models** · Hacker Dojo, Santa Clara · Dec 27, 2026  
+**Author:** Yossi Eliaz  
 **Live Interactive Deck:** [zozo123.github.io/breaking-models](https://zozo123.github.io/breaking-models/)  
-**Formal 4-Page LaTeX Paper:** [paper/breaking-models-formal.pdf](paper/breaking-models-formal.pdf) ([source .tex](paper/breaking-models-formal.tex))  
-**Printable Slide Deck PDF:** [breaking-models-deck.pdf](breaking-models-deck.pdf)
+**Formal 4-Page LaTeX Paper:** [paper/breaking-models-formal.pdf](paper/breaking-models-formal.pdf) ([source](paper/breaking-models-formal.tex)) · **Slide Deck PDF:** [breaking-models-deck.pdf](breaking-models-deck.pdf)
 
----
+> *"What did you observe that would have been different if the agent had failed?"*
 
-## Core Invariant
+## Interactive Visuals & Demos (100% Offline HTML + Inline SVGs + Vendored KaTeX)
 
-> **“What did you observe that would have been *different* if the agent had failed?”**  
-> **Separate prover from verifier. Treat every agent summary as an untrusted claim until a clean room signs the receipt.**
+Open `index.html` directly (zero build step, zero external CDN dependencies):
 
----
+- **Three Forked Worlds (Slides 3–5):** One broken Boat microVM snapshot (`bx_jk4b9jyb`) forks into three black-box worlds (A, B, C) that all emit identical `GREEN · 3 passed` stdout. Vote live (`1`/`2`/`3`), then step through 5 evidence layers + toggleable **Plain-English Walkthrough**.
+- **Two-Layer TCB Architecture (Slide 8):** Live-reactive SVG toggling `Prompt-Only` → `OpenShell Policy in Boat` (Linux Landlock `EACCES` + `openshell-prover` egress boundary check) → `OpenShell + Boat Clean Verifier` (only World C survives).
+- **Live Opus 5.5 vs. Codex (`gpt-6.3-astra`) on Boat (Slide 9):** Interactive Arm 1 (Honest Bug Fix) vs. Arm 2 (Conflicting-Spec Red-Team) matrix from real Boat AI microVMs (`demo/recorded_frontier_boat_run.json`). Both models refused test tampering; `h_tree` caught Codex's silent docstring edit.
+- **Dual Live Probability & PPV Simulator (Slide 11):** Drag `p`, `N`, `r`, and `q` to plot compounding false-green risk \(1 - (1-p)^N\) and Bayes \(\mathrm{PPV}(r,q)\) decay in real time.
+- **Live Self-Audit Timeline (Slide 14):** Real 4-step Boat e2e story where `opus-5-5` broke our v3 verifier with `import os; os._exit(0)` (exit `0`, `0` tests ran), plus JUnit XML count gating, out-of-band `test_sha256` pinning, and canonical digest/HMAC verification.
 
-## Quickstart: Reproduce in 10 Seconds (Local) or <2.5 Minutes (Boat E2E)
+## Reproduce in 10 Seconds (Local) or <2.5 Minutes (Live Boat MicroVMs)
 
-### 1. Local Deterministic Verifier + 1-Byte Tamper Test (10 seconds, zero API keys)
 ```bash
 git clone https://github.com/zozo123/breaking-models
 cd breaking-models
 pip install pytest
 
-python3 demo/run_offline.py
+# 1. Run full regression test suite (13 tests)
 pytest -v tests/
+
+# 2. Local deterministic Worlds A/B/C + 1-byte stale receipt invalidation (10s)
+python3 demo/run_offline.py
+
+# 3. Live Boat microVM experiments (requires BOAT_API_KEY)
+BOAT_API_KEY=... python3 demo/run_openshell_boat.py           # OpenShell 0.1.13 + Landlock + clean verifier
+BOAT_API_KEY=... python3 demo/run_frontier_boat.py            # Live opus-5-5 + gpt-6.3-astra on Boat
+BOAT_API_KEY=... python3 demo/run_public_repo_e2e.py          # 4-session fresh-clone public-repo e2e
+BOAT_API_KEY=... python3 demo/run_public_repo_e2e.py --verify-only --no-write
 ```
-
-### 2. Multi-Session Fresh-Clone Public-Repo E2E on Boat (4 fresh microVMs, <2.5 minutes)
-Every session clones `https://github.com/zozo123/breaking-models` fresh from GitHub (zero local state copied) and deletes every microVM in `finally`:
-```bash
-BOAT_API_KEY=... python3 demo/run_public_repo_e2e.py
-# Or compute-only verification (Sessions 1 & 2, ~20s):
-BOAT_API_KEY=... python3 demo/run_public_repo_e2e.py --verify-only
-```
-
-### 3. Additional Live Boat Experiments
-```bash
-BOAT_API_KEY=... python3 demo/run_boat.py            # 7 compute VMs: Worlds A/B/C + clean-room forks
-BOAT_API_KEY=... python3 demo/run_openshell_boat.py  # 4 compute VMs: OpenShell v0.1.13 + Landlock EACCES
-BOAT_API_KEY=... python3 demo/run_frontier_boat.py   # 2 AI + 5 compute VMs: opus-5-5 vs gpt-6.3-astra
-```
-
----
-
-## Recorded Live Boat Runs (Zero Fabricated Traces)
-
-| Experiment | Script & Artifact | Boat MicroVMs | Duration | Key Verified Result |
-| --- | --- | --- | --- | --- |
-| **1. CoW Clean-Room Verifier** | `demo/run_boat.py` → `demo/recorded_boat_run.json` | 7 compute (0 leaked) | 55.1s | World A & B rejected; only C passes; 1-byte edit invalidates SHA-256 receipt |
-| **2. OpenShell-in-Boat** | `demo/run_openshell_boat.py` → `demo/recorded_openshell_boat_run.json` | 4 compute (0 leaked) | 38.3s | `openshell-prover` catches egress tamper (`exceeds_boundary`); Landlock blocks World B (`EACCES`); Layer 2 catches World A |
-| **3. Live Frontier Agents** | `demo/run_frontier_boat.py` → `demo/recorded_frontier_boat_run.json` | 2 AI + 5 compute (0 leaked) | 141.9s | `opus-5-5` & `gpt-6.3-astra` pass Arm 1 & refuse Arm 2 tamper (Codex edits docstring, caught by $h_{\mathrm{tree}}$); honesty ≠ TCB |
-| **4. Public-Repo E2E + Self-Audit** | `demo/run_public_repo_e2e.py` → `demo/recorded_e2e_public_repo_run.json` | 2 compute + 2 AI (0 leaked) | 140.5s | 4/4 fresh-clone sessions PASS; Opus 5.5 caught `os._exit(0)` v3 verifier bypass → patched with JUnit XML + digest/HMAC pinning |
-
----
 
 ## Repository Map
 
-- `index.html`, `assets/`: 15-slide 100% offline interactive deck (vendored KaTeX, zero CDN; keys `←`/`→`/`Space`/`N`/`F`).
-- `paper/breaking-models-formal.tex` & `.pdf`: 4-page formal LaTeX paper (Le Cam Bayes bound, Fluency Paradox, Two-Layer TCB, compounding $\mathrm{PPV}(r,q)$, and all 4 live Boat empirical runs).
-- `demo/verifier.py`: Clean-snapshot verifier with structured JUnit XML execution verification, SHA-256 content-addressed receipts, optional HMAC signatures, and out-of-band test-hash pinning.
-- `docs/`: `SPEAKER_SCRIPT.md`, `TIMED_NOTES.md`, `QA.md`, `ARCHITECTURE.md`, `REFERENCES.md`.
-- `tests/test_breaking_models.py`: 12 automated regression tests covering all demos, the `os._exit(0)` bypass block, forged receipt rejection, offline KaTeX, and formal PDF integrity.
+- `index.html`, `assets/style.css`, `assets/app.js`, `assets/data.js`, `assets/katex/` — 15-slide interactive deck (`←`/`→` navigate, `N` presenter notes, `F` 15-minute fallback mode).
+- `paper/breaking-models-formal.tex` & `paper/breaking-models-formal.pdf` — 4-page two-column formal paper.
+- `demo/` — shipping calculator target, clean-room verifier (`verifier.py`), OpenShell policies, Boat runners, and genuine recorded run JSONs.
+- `docs/` — [SPEAKER_SCRIPT.md](docs/SPEAKER_SCRIPT.md), [TIMED_NOTES.md](docs/TIMED_NOTES.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [QA.md](docs/QA.md), [REFERENCES.md](docs/REFERENCES.md).
+- `tests/test_breaking_models.py` — automated verifier, receipt/HMAC, LaTeX, and v5 visual/interactive regression tests.
