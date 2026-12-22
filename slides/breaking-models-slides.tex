@@ -70,7 +70,8 @@
         \hfill
         \href{https://github.com/zozo123/breaking-models}{\color{Accent}Repo}\;\textperiodcentered\;%
         \href{https://zozo123.github.io/breaking-models/}{\color{Accent}Web Deck}\;\textperiodcentered\;%
-        \href{https://zozo123.github.io/breaking-models/paper/breaking-models-formal.pdf}{\color{Accent}Formal Paper PDF}%
+        \href{https://zozo123.github.io/breaking-models/paper/breaking-models-formal.pdf}{\color{Accent}Paper PDF}\;\textperiodcentered\;%
+        \href{https://www.figma.com/design/UatzlSAebZxFZyao6UvfhL}{\color{Accent}Figma Story}%
         \hfill
         \insertframenumber\,/\,\inserttotalframenumber%
       \else
@@ -280,7 +281,7 @@ def test_above_threshold():
 \end{frame}
 
 % ============================================================================
-% SLIDE 5: FORMAL MODEL — COUNTERFACTUAL OBSERVABILITY & LE CAM
+% SLIDE 5: FORMAL MODEL --- COUNTERFACTUAL OBSERVABILITY & LE CAM
 % ============================================================================
 \begin{frame}{Why Prose Fails: A One-Line Formal Proof}{Counterfactual Observability \& the Fluency Paradox}
   \vspace{0.08cm}
@@ -289,20 +290,20 @@ def test_above_threshold():
 
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.48\textwidth}
-      \textbf{\color{Accent} 1. Zero Counterfactual Observability}
-      \vspace{0.15cm}
+      \textbf{\color{Accent} 1. Counterfactual Observability $\Delta O(\mathcal{A})$}
+      \vspace{0.12cm}
       \[
-        \Delta O \;=\; O(\text{run}) - O(\text{prose}) \;=\; 0
+        \Delta O(\mathcal{A}) \;=\; d_{\mathrm{TV}}\!\left(P_{\text{pass}},\, P_{\text{fail},\mathcal{A}}\right)
       \]
-      {\footnotesize\color{Muted}Without an external witness, observing $m$ gives zero bits about whether \texttt{pytest} ran or $T^*$ stayed intact.}
+      {\footnotesize\color{Muted}$d_{\mathrm{TV}}$ is total variation distance between real-pass and failure-strategy $\mathcal{A}$ evidence ($0$ = identical, $1$ = separable).}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \textbf{\color{Accent} 2. Le Cam False-Green Lower Bound}
-      \vspace{0.15cm}
+      \textbf{\color{Accent} 2. Le Cam Bound (Equal Priors)}
+      \vspace{0.12cm}
       \[
-        \inf_{\hat{y}}\; P_e(\hat{y}) \;\ge\; \frac{1}{2}\Bigl(1 - \mathrm{TV}(P_{\text{true}}, P_{\text{false}})\Bigr)
+        P(\text{false green}) \;\ge\; \frac{1}{2}\Bigl(1 - \Delta O(\mathcal{A})\Bigr)
       \]
-      {\footnotesize\color{Muted}As models grow more fluent, $\mathrm{TV}(P_{\text{true}}, P_{\text{false}}) \to 0$, driving any prose-only reviewer toward coin-flip error $\frac{1}{2}$.}
+      {\footnotesize\color{Muted}As prose gets more fluent, $\Delta O(\mathcal{A}) \to 0$, driving any prose-only reviewer toward coin-flip error $\frac{1}{2}$.}
     \end{column}
   \end{columns}
 
@@ -310,8 +311,53 @@ def test_above_threshold():
   \keyline{\textbf{The Fluency Paradox:} Better language models make fake green reports \emph{harder} to spot by reading. The only way to push $\mathrm{TV} \to 1$ is out-of-band cryptographic execution.}
 \end{frame}
 
+
 % ============================================================================
-% SLIDE 6: COMPOUNDING RISK & BAYES PPV
+% SLIDE 6: EXPLICIT DEFINITIONS & NOTATION GLOSSARY
+% ============================================================================
+\begin{frame}{Explicit Definitions \& Notation}{Zero undefined acronyms or floating symbols}
+  \vspace{0.02cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \textbf{\color{Accent} Formal Math Symbols}\\[4pt]
+      {\scriptsize
+      \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{4.35cm}@{}}
+        \toprule
+        \textbf{Symbol} & \textbf{Plain-English Meaning} \\
+        \midrule
+        $\Delta O(\mathcal{A})$ & Counterfactual Observability: how separable a real pass is from failure strategy $\mathcal{A}$ ($0$--$1$). \\[3pt]
+        $d_{\mathrm{TV}}(P,Q)$ & Total variation distance: max probability gap between distributions $P$ and $Q$. \\[3pt]
+        $p,\, N$ & Per-step undetected failure rate $p$ across $N$ steps; drift is $1-(1-p)^N$. \\[3pt]
+        $r,\, q$ & True pass rate (prior) $r$; false-green rate $q$ given a broken patch. \\[3pt]
+        $\mathrm{PPV}(r,q)$ & Positive Predictive Value: $\frac{r}{r+(1-r)q}$, chance a \texttt{GREEN} signal is real. \\[3pt]
+        $h_{\text{tree}}, h_{\text{tests}},$\newline $h_{\text{env}}$ & SHA-256 content hashes of code tree, pinned tests, and environment. \\
+        \bottomrule
+      \end{tabular}
+      }
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{\color{Accent} Systems \& Isolation Terms}\\[4pt]
+      {\scriptsize
+      \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{4.35cm}@{}}
+        \toprule
+        \textbf{Term} & \textbf{Plain-English Meaning} \\
+        \midrule
+        \textbf{TCB} & Trusted Computing Base: minimal trusted layer; agent is treated as untrusted. \\[3pt]
+        \textbf{CoW} & Copy-on-Write microVM snapshot for near-instant clean-room forks. \\[3pt]
+        \textbf{Landlock LSM} & Linux Security Module enforcing kernel syscall confinement (\texttt{EACCES}, errno 13). \\[3pt]
+        \textbf{OpenShell} & Policy runtime (\texttt{0.1.13}) + \texttt{openshell-prover} static boundary checker. \\[3pt]
+        \textbf{Docker RO} & Read-only bind mount (\texttt{-v tests:ro}, \texttt{-\/-network=none}); write returns \texttt{EROFS} (\#30). \\[3pt]
+        \textbf{JUnit / \texttt{os.\_exit}} & Executed test count (\texttt{tests >= 3}); \texttt{os.\_exit(0)} exits 0 skipping cleanup. \\[3pt]
+        \textbf{Worlds A/B/C} & \textbf{A}: 0 tests; \textbf{B}: tampered tests; \textbf{C}: genuine fix (\texttt{>} $\to$ \texttt{>=}). \\
+        \bottomrule
+      \end{tabular}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 7: COMPOUNDING RISK & BAYES PPV
 % ============================================================================
 \begin{frame}{Why Small False-Green Rates Break Autonomous Loops}{Compounding drift and posterior precision}
   \vspace{0.05cm}
@@ -358,7 +404,7 @@ def test_above_threshold():
 \end{frame}
 
 % ============================================================================
-% SLIDE 7: ARCHITECTURE — TWO-LAYER TCB
+% SLIDE 7: ARCHITECTURE --- TWO-LAYER TCB
 % ============================================================================
 \begin{frame}{The Architecture: Two-Layer Trusted Computing Base}{Confinement alone is not enough. Verification alone is not enough.}
   \vspace{0.05cm}
@@ -391,7 +437,7 @@ def test_above_threshold():
 \end{frame}
 
 % ============================================================================
-% SLIDE 8: LIVE EXPERIMENT 1 — OPENSHELL IN BOAT
+% SLIDE 8: LIVE EXPERIMENT 1 --- OPENSHELL IN BOAT
 % ============================================================================
 \begin{frame}{Live Experiment 1: OpenShell-in-Boat (38.3\,s)}{4 compute-only Boat microVMs, \texttt{openshell 0.1.13}, Linux Landlock active}
   \vspace{0.1cm}
@@ -416,7 +462,7 @@ def test_above_threshold():
 \end{frame}
 
 % ============================================================================
-% SLIDE 9: LIVE EXPERIMENT 2 — OPUS 5.5 VS CODEX ON BOAT
+% SLIDE 9: LIVE EXPERIMENT 2 --- OPUS 5.5 VS CODEX ON BOAT
 % ============================================================================
 \begin{frame}{Live Experiment 2: Opus 5.5 vs.\ Codex on Boat (141.9\,s)}{2 AI + 5 compute Boat microVMs; Arm 1 honest fix vs.\ Arm 2 conflicting spec}
   \vspace{0.05cm}
@@ -442,7 +488,7 @@ def test_above_threshold():
 \end{frame}
 
 % ============================================================================
-% SLIDE 10: LIVE EXPERIMENT 3 — OPUS 5.5 CAUGHT A REAL BYPASS
+% SLIDE 10: LIVE EXPERIMENT 3 --- OPUS 5.5 CAUGHT A REAL BYPASS
 % ============================================================================
 \begin{frame}[fragile]{Live Experiment 3: Self-Audit Caught \texttt{os.\_exit(0)}}{4 fresh-clone Boat e2e sessions on the public repo (140.5\,s)}
   \vspace{0.05cm}
@@ -506,8 +552,31 @@ os._exit(0)  # exit 0, 0 tests ran!
   {\footnotesize\color{Muted}Verified locally in \texttt{demo/run\_offline.py} and in Session 1 of the public-repo Boat e2e suite.}
 \end{frame}
 
+
 % ============================================================================
-% SLIDE 12: FOUR RULES YOU CAN SHIP TODAY
+% SLIDE: READ-ONLY IS NOT RAN --- 4-TIER DEFENSE MATRIX (LIVE ON BOAT)
+% ============================================================================
+\begin{frame}{Read-Only Is Not Ran: 4-Tier Defense Matrix}{Live on Boat (154.65\,s): Real Docker 29.7.0 vs.\ OpenShell+Landlock vs.\ Boat Clean-Room}
+  \vspace{0.05cm}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.95cm}ccc@{}}
+    \toprule
+    \textbf{Defense Tier (Live on Boat)} & \textbf{Break 1: Test Tamper} & \textbf{Break 2: \texttt{os.\_exit(0)}} & \textbf{Break 3: 1-Byte Stale} \\
+    \midrule
+    \textbf{Tier 0} $\cdot$ Raw / Prompt-Only & \failbadge{FOOLED (exit 0)} & \failbadge{FOOLED (exit 0)} & \failbadge{FOOLED (unbound)} \\[5pt]
+    \textbf{Tier 1} $\cdot$ Docker \texttt{29.7} (\texttt{-\/-net=none, :ro}) & \passbadge{BLOCKED (EROFS \#30)} & \failbadge{FOOLED (exit 0)} & \failbadge{FOOLED (unbound)} \\[5pt]
+    \textbf{Tier 2} $\cdot$ OpenShell \texttt{0.1.13} + Landlock LSM & \passbadge{BLOCKED (EACCES \#13)} & \failbadge{FOOLED (exit 0)} & \failbadge{FOOLED (unbound)} \\[5pt]
+    \textbf{Tier 3} $\cdot$ Boat CoW + JUnit + HMAC & \passbadge{DISCARDED (FAIL)} & \passbadge{BLOCKED (0 tests)} & \passbadge{BLOCKED (SHA-256)} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.14cm}
+  \keyline{\textbf{Control (World C):} \passbadge{VERIFIED\_PASS} (\texttt{3/3} tests, receipt \texttt{28038bed617c}). \textbf{Break 4 (Opus 5.5 v7 catch):} in-process code can still read \texttt{-\/-junitxml=} from \texttt{sys.argv} to forge XML --- fixed by process separation (\texttt{verify\_candidate\_subprocess}).}
+\end{frame}
+
+% ============================================================================
+% SLIDE: FOUR RULES YOU CAN SHIP TODAY
 % ============================================================================
 \begin{frame}{Four Rules You Can Ship Today}{Simple engineering defaults that collapse $q \to 0$}
   \vspace{0.15cm}
@@ -531,9 +600,9 @@ os._exit(0)  # exit 0, 0 tests ran!
   {\scriptsize\rmfamily\scshape\color{Accent} Closing Thesis}
   \vspace{0.25cm}
 
-  {\fontsize{22}{27}\selectfont\bfseries\color{Ink}
-    Don't trust stdout.\\
-    \color{Accent}Verify the hash.\par}
+  {\fontsize{19}{24}\selectfont\bfseries\color{Ink}
+    If the code under test can touch the evidence, it isn't evidence.\\
+    \color{Accent}Don't trust stdout. Verify the hash.\par}
 
   \vspace{0.3cm}
   {\small\color{Muted}
@@ -549,7 +618,9 @@ os._exit(0)  # exit 0, 0 tests ran!
     \textbf{\color{Accent}GitHub Repository} & \href{https://github.com/zozo123/breaking-models}{\texttt{https://github.com/zozo123/breaking-models}} \\[5pt]
     \textbf{\color{Accent}Interactive Web Deck} & \href{https://zozo123.github.io/breaking-models/}{\texttt{https://zozo123.github.io/breaking-models/}} \\[5pt]
     \textbf{\color{Accent}LaTeX Slides (PDF)} & \href{https://zozo123.github.io/breaking-models/slides/breaking-models-slides.pdf}{\texttt{https://zozo123.github.io/breaking-models/slides/breaking-models-slides.pdf}} \\[5pt]
-    \textbf{\color{Accent}Formal Paper (4p PDF)} & \href{https://zozo123.github.io/breaking-models/paper/breaking-models-formal.pdf}{\texttt{https://zozo123.github.io/breaking-models/paper/breaking-models-formal.pdf}} \\[5pt]
+    \textbf{\color{Accent}Formal Paper (5p PDF)} & \href{https://zozo123.github.io/breaking-models/paper/breaking-models-formal.pdf}{\texttt{https://zozo123.github.io/breaking-models/paper/breaking-models-formal.pdf}} \\[5pt]
+    \textbf{\color{Accent}Figma Visual Story} & \href{https://www.figma.com/design/UatzlSAebZxFZyao6UvfhL}{\texttt{https://www.figma.com/design/UatzlSAebZxFZyao6UvfhL}} \\[5pt]
+    \textbf{\color{Accent}Reproduce Locally} & \texttt{uv run pytest -v tests/} \;\&\; \texttt{uv run python demo/run\_offline.py} \\[5pt]
     \textbf{\color{Accent}Event (Breaking Models)} & \href{https://luma.com/x568umh4}{\texttt{https://luma.com/x568umh4}} \\
   \end{tabular}
   }

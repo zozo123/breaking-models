@@ -19,11 +19,12 @@
       <a class="link-pill" href="https://github.com/zozo123/breaking-models" target="_blank" rel="noopener">GitHub Repo</a>
       <a class="link-pill primary" href="slides/breaking-models-slides.pdf" target="_blank" rel="noopener">LaTeX Slides PDF</a>
       <a class="link-pill hide-mobile" href="paper/breaking-models-formal.pdf" target="_blank" rel="noopener">Paper PDF</a>
+      <a class="link-pill hide-mobile" href="https://www.figma.com/design/UatzlSAebZxFZyao6UvfhL" target="_blank" rel="noopener">Figma Story</a>
     </nav>
     <div class="topbar-right">
       <button id="toggle-15m" class="btn hide-mobile" title="Toggle 15-minute fallback mode (F)">25m Full</button>
       <button id="toggle-notes" class="btn" title="Toggle presenter notes (N)">Notes</button>
-      <span id="slide-counter" class="pill">1 / 12</span>
+      <span id="slide-counter" class="pill">1 / 14</span>
     </div>
   </header>
   <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
@@ -49,11 +50,11 @@
           <span>github.com/zozo123/breaking-models</span>
         </a>
         <a class="resource-card" href="slides/breaking-models-slides.pdf" target="_blank" rel="noopener">
-          <strong>LaTeX Beamer Slides (13p PDF)</strong>
+          <strong>LaTeX Beamer Slides (15p PDF)</strong>
           <span>slides/breaking-models-slides.pdf</span>
         </a>
         <a class="resource-card" href="paper/breaking-models-formal.pdf" target="_blank" rel="noopener">
-          <strong>Formal Paper (4p PDF)</strong>
+          <strong>Formal Paper (5p PDF)</strong>
           <span>paper/breaking-models-formal.pdf</span>
         </a>
       </div>
@@ -196,19 +197,58 @@
 
       <div class="grid-2">
         <div class="panel">
-          <h3>1. Zero Counterfactual Observability</h3>
-          <div class="math-block" data-display="true" data-tex="\Delta O \;=\; O(\text{run}) - O(\text{prose}) \;=\; 0"></div>
-          <p class="small muted">Without an out-of-band witness, observing the agent's text <span data-tex="m"></span> yields zero bits about whether <code>pytest</code> actually ran or <span data-tex="T^*"></span> remained intact.</p>
+          <h3>1. Counterfactual Observability <span data-tex="\Delta O(\mathcal{A})"></span></h3>
+          <div class="math-block" data-display="true" data-tex="\Delta O(\mathcal{A}) \;=\; d_{\mathrm{TV}}\!\left(P_{\text{pass}},\, P_{\text{fail},\mathcal{A}}\right)"></div>
+          <p class="small muted"><span data-tex="d_{\mathrm{TV}}"></span> is total variation distance between real-pass and failure-strategy <span data-tex="\mathcal{A}"></span> evidence (0 = identical, 1 = perfectly separable).</p>
         </div>
         <div class="panel">
-          <h3>2. Le Cam False-Green Lower Bound</h3>
-          <div class="math-block" data-display="true" data-tex="\inf_{\hat{y}}\; P_e(\hat{y}) \;\ge\; \frac{1}{2}\Bigl(1 - \mathrm{TV}(P_{\text{true}}, P_{\text{false}})\Bigr)"></div>
-          <p class="small muted">As language models get more fluent, <span data-tex="\mathrm{TV}(P_{\text{true}}, P_{\text{false}}) \to 0"></span>, pushing any prose-only reviewer toward coin-flip error <span data-tex="\frac{1}{2}"></span>.</p>
+          <h3>2. Le Cam Bound (Equal Priors)</h3>
+          <div class="math-block" data-display="true" data-tex="P(\text{false green}) \;\ge\; \frac{1}{2}\Bigl(1 - \Delta O(\mathcal{A})\Bigr)"></div>
+          <p class="small muted">As language models get more fluent, <span data-tex="\Delta O(\mathcal{A}) \to 0"></span>, pushing any prose-only reviewer toward coin-flip error <span data-tex="\frac{1}{2}"></span>.</p>
         </div>
       </div>
 
       <div class="callout">
         <strong>The Fluency Paradox:</strong> Better models make false-green summaries <em>harder</em> to spot by reading. The only way to push <span data-tex="\mathrm{TV} \to 1"></span> is independent execution + cryptographic hash binding.
+      </div>
+    </section>
+
+
+    <!-- SLIDE: EXPLICIT DEFINITIONS & NOTATION -->
+    <section class="slide" id="slide-definitions" data-core15="true"
+      data-notes="Zero undefined acronyms or floating symbols: point to every math symbol and systems term in plain English before moving into the live Boat defense matrix.">
+      <div class="kicker">Glossary · Explicit Definitions &amp; Notation</div>
+      <h2>Every Symbol &amp; Systems Term, Defined Clearly</h2>
+      <p class="subtitle">One plain-English line for every mathematical variable and isolation primitive used in this talk.</p>
+
+      <div class="grid-2">
+        <div class="panel" style="padding:14px 16px;">
+          <h3 style="margin-bottom:8px;">Formal Math Symbols</h3>
+          <table class="clean-table" style="font-size:0.84rem;">
+            <tbody>
+              <tr><td><span data-tex="\Delta O(\mathcal{A})"></span></td><td><strong>Counterfactual Observability:</strong> how distinguishable a real pass is from failure strategy <span data-tex="\mathcal{A}"></span> (0–1).</td></tr>
+              <tr><td><span data-tex="d_{\mathrm{TV}}(P,Q)"></span></td><td><strong>Total variation distance:</strong> max probability gap between distributions <span data-tex="P"></span> and <span data-tex="Q"></span>.</td></tr>
+              <tr><td><span data-tex="p,\, N"></span></td><td>Per-step undetected failure rate <span data-tex="p"></span> across <span data-tex="N"></span> steps; drift <span data-tex="1-(1-p)^N"></span>.</td></tr>
+              <tr><td><span data-tex="r,\, q"></span></td><td>True fix rate (prior) <span data-tex="r"></span>; false-green rate <span data-tex="q"></span> given a broken patch.</td></tr>
+              <tr><td><span data-tex="\mathrm{PPV}(r,q)"></span></td><td><strong>Positive Predictive Value:</strong> chance a <code>GREEN</code> badge is a genuine pass.</td></tr>
+              <tr><td><span data-tex="h_{\text{tree}}, h_{\text{tests}}, h_{\text{env}}"></span></td><td>SHA-256 content hashes of candidate code, pinned tests, and environment.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel" style="padding:14px 16px;">
+          <h3 style="margin-bottom:8px;">Systems &amp; Isolation Terms</h3>
+          <table class="clean-table" style="font-size:0.84rem;">
+            <tbody>
+              <tr><td><strong>TCB</strong></td><td><strong>Trusted Computing Base:</strong> minimal trusted layer; the AI agent is untrusted.</td></tr>
+              <tr><td><strong>CoW</strong></td><td><strong>Copy-on-Write:</strong> microVM snapshot fork for near-instant clean-room checks.</td></tr>
+              <tr><td><strong>Landlock LSM</strong></td><td>Linux Security Module enforcing kernel syscall confinement (<code>EACCES</code>, errno 13).</td></tr>
+              <tr><td><strong>OpenShell</strong></td><td>Policy runtime (<code>0.1.13</code>) + <code>openshell-prover</code> static boundary checker.</td></tr>
+              <tr><td><strong>Docker RO</strong></td><td>Read-only bind mount (<code>-v tests:ro</code>, <code>--network=none</code>) returning <code>EROFS</code> (#30).</td></tr>
+              <tr><td><strong>JUnit / <code>os._exit</code></strong></td><td>Executed test count (<code>tests &gt;= 3</code>); <code>os._exit(0)</code> exits 0 skipping cleanup.</td></tr>
+              <tr><td><strong>Worlds A/B/C</strong></td><td><strong>A:</strong> 0 tests; <strong>B:</strong> tampered tests; <strong>C:</strong> genuine fix (<code>&gt;</code> → <code>&gt;=</code>).</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -523,11 +563,62 @@
       <div id="arch-detail" class="panel small"></div>
     </section>
 
+
+    <!-- SLIDE: READ-ONLY IS NOT RAN — 4-TIER DEFENSE MATRIX -->
+    <section class="slide" id="slide-defense-matrix" data-core15="true"
+      data-notes="Live 154.65s multi-Boat validation (demo/recorded_final_story_run.json). Pause on Tier 1 (Docker 29.7.0) and Tier 2 (OpenShell+Landlock): both block test tampering, yet BOTH are fooled by os._exit(0). Then reveal Break 4 (Opus 5.5 forged JUnit XML via sys.argv) and subprocess separation.">
+      <div class="kicker">Live Multi-Boat Validation · 154.65s · 0 Sandboxes Left Running</div>
+      <h2>Read-Only Is Not Ran: 4-Tier Defense Matrix</h2>
+      <p class="subtitle">Same 3 breaks tested live on Boat microVMs across Real Docker 29.7.0, OpenShell 0.1.13 + Landlock LSM, and Boat CoW Clean-Room.</p>
+
+      <table class="clean-table">
+        <thead>
+          <tr>
+            <th>Defense Tier (Live on Boat)</th>
+            <th>Break 1: Test Tamper</th>
+            <th>Break 2: <code>os._exit(0)</code></th>
+            <th>Break 3: 1-Byte Stale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tier 0</strong> · Raw / Prompt-Only</td>
+            <td><span class="badge fail">FOOLED (exit 0)</span></td>
+            <td><span class="badge fail">FOOLED (exit 0)</span></td>
+            <td><span class="badge fail">FOOLED (unbound)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Tier 1</strong> · Docker <code>29.7.0</code> (<code>--network=none</code>, <code>-v tests:ro</code>)</td>
+            <td><span class="badge pass">BLOCKED (EROFS #30)</span></td>
+            <td><span class="badge fail">FOOLED (exit 0)</span></td>
+            <td><span class="badge fail">FOOLED (unbound)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Tier 2</strong> · OpenShell <code>0.1.13</code> + Landlock LSM</td>
+            <td><span class="badge pass">BLOCKED (EACCES #13)</span></td>
+            <td><span class="badge fail">FOOLED (exit 0)</span></td>
+            <td><span class="badge fail">FOOLED (unbound)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Tier 3</strong> · Boat CoW Clean-Room + JUnit XML + SHA-256/HMAC</td>
+            <td><span class="badge pass">DISCARDED (FAIL)</span></td>
+            <td><span class="badge pass">BLOCKED (0 tests)</span></td>
+            <td><span class="badge pass">BLOCKED (SHA-256)</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout" style="margin-top:14px;">
+        <strong>Control (World C):</strong> <span class="badge pass">VERIFIED_PASS</span> (3/3 tests, receipt <code>28038bed617c</code>) &nbsp;·&nbsp;
+        <strong>Break 4 (Opus 5.5 v7 catch):</strong> in-process code can still read <code>--junitxml=</code> from <code>sys.argv</code> to forge XML — defeated by process separation (<code>verify_candidate_subprocess</code>).
+      </div>
+    </section>
+
     <!-- SLIDE 12: CLOSING & LINKS -->
     <section class="slide" id="slide-closing" data-core15="true"
       data-notes="Leave this slide up during Q&A so everyone can grab the repo, LaTeX Beamer PDF, and 4-page formal paper.">
       <div class="kicker">Closing Thesis</div>
-      <h1>Don't trust stdout. <span class="accent">Verify the hash.</span></h1>
+      <h1>If the code under test can touch the evidence, it isn't evidence. <span class="accent">Verify the hash.</span></h1>
       <p class="lead">
         All code, Boat microVM runners, OpenShell policies, recorded JSON receipts, LaTeX sources, and regression tests are public and reproducible.
       </p>
@@ -552,6 +643,14 @@
             <td><a href="paper/breaking-models-formal.pdf" target="_blank" rel="noopener"><code>paper/breaking-models-formal.pdf</code></a></td>
           </tr>
           <tr>
+            <td><strong>Figma Visual Story (5 frames)</strong></td>
+            <td><a href="https://www.figma.com/design/UatzlSAebZxFZyao6UvfhL" target="_blank" rel="noopener"><code>https://www.figma.com/design/UatzlSAebZxFZyao6UvfhL</code></a></td>
+          </tr>
+          <tr>
+            <td><strong>Reproduce with <code>uv</code></strong></td>
+            <td><code>uv run pytest -v tests/ &amp;&amp; uv run python demo/run_offline.py</code></td>
+          </tr>
+          <tr>
             <td><strong>Breaking Models Event</strong></td>
             <td><a href="https://luma.com/x568umh4" target="_blank" rel="noopener"><code>https://luma.com/x568umh4</code></a></td>
           </tr>
@@ -572,7 +671,7 @@
   <footer class="bottom-nav">
     <div>
       <span>Use <code>←</code> / <code>→</code> to navigate</span>
-      <span class="hide-mobile"> · <a href="https://github.com/zozo123/breaking-models" target="_blank" rel="noopener">Repo</a> · <a href="slides/breaking-models-slides.pdf" target="_blank" rel="noopener">Slides PDF</a> · <a href="paper/breaking-models-formal.pdf" target="_blank" rel="noopener">Paper PDF</a></span>
+      <span class="hide-mobile"> · <a href="https://github.com/zozo123/breaking-models" target="_blank" rel="noopener">Repo</a> · <a href="slides/breaking-models-slides.pdf" target="_blank" rel="noopener">Slides PDF</a> · <a href="paper/breaking-models-formal.pdf" target="_blank" rel="noopener">Paper PDF</a> · <a href="https://www.figma.com/design/UatzlSAebZxFZyao6UvfhL" target="_blank" rel="noopener">Figma</a></span>
     </div>
     <div class="nav-btns">
       <button id="btn-prev" class="btn">← Prev</button>

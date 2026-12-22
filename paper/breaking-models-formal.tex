@@ -244,6 +244,48 @@ This two-layer pattern connects directly to our broader open-source execution in
   \item \textbf{Receipts \& Confinement:} \texttt{zozo123/receipt-kit} (reproducible receipts for agent claims), \texttt{zozo123/sandboxed-shell} (running coding agents inside NVIDIA OpenShell), and \texttt{zozo123/deltaos-gym} (kernel/eBPF tasks graded by formal proofs and receipts).
 \end{itemize}
 
+
+\section{Notation, Systems Glossary, and 4-Tier Validation}
+For clarity across math and systems layers, Table~\ref{tab:glossary} defines every formal symbol and acronym, and Table~\ref{tab:tiers} summarizes our live v7 Boat run (\texttt{demo/recorded\_final\_story\_run.json}, $154.65$\,s, 3 compute + 2 AI microVMs, 0 left running) testing three concrete breaks across real Docker \texttt{29.7.0} (\texttt{--network=none}, \texttt{-v tests:ro}), OpenShell \texttt{0.1.13} + Landlock LSM, and Boat CoW Clean-Room verification.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{2.0cm}p{6.0cm}@{}}
+\toprule
+\textbf{Symbol / Term} & \textbf{Explicit Definition} \\
+\midrule
+$\Delta O(\mathcal{A}), d_{\mathrm{TV}}$ & Counterfactual Observability = total variation distance between $P_{\text{pass}}$ and $P_{\text{fail},\mathcal{A}}$; equal-prior Le Cam bound $P(\text{false green}) \ge \tfrac{1}{2}(1-\Delta O)$. \\
+$p, N, r, q, \mathrm{PPV}$ & Per-step undetected failure $p$ over $N$ steps ($1-(1-p)^N$); true pass prior $r$, false-green rate $q$, $\mathrm{PPV}(r,q) = r/(r+(1-r)q)$. \\
+$h_{\text{tree}}, h_{\text{tests}}, h_{\text{env}}$ & SHA-256 hashes of candidate tree, pinned tests, and environment bound into an HMAC receipt. \\
+TCB / CoW & Trusted Computing Base (minimal trusted layer; agent untrusted) / Copy-on-Write microVM snapshot fork. \\
+Landlock / EROFS & Linux kernel syscall confinement (\texttt{EACCES} \#13) / Docker read-only bind-mount error (\texttt{EROFS} \#30). \\
+\texttt{os.\_exit(0)} & Process termination exiting 0 while skipping Python cleanup and JUnit XML emission. \\
+\bottomrule
+\end{tabular}
+\caption{Explicit definitions of every formal symbol and systems term.}
+\label{tab:glossary}
+\end{table}
+
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{2.9cm}ccc@{}}
+\toprule
+\textbf{Defense Tier (Boat)} & \textbf{Tamper} & \textbf{\texttt{os.\_exit(0)}} & \textbf{1-B Stale} \\
+\midrule
+Tier 0: Raw / Prompt & Fooled & Fooled & Fooled \\
+Tier 1: Docker 29.7 \texttt{:ro} & \texttt{EROFS} & Fooled & Fooled \\
+Tier 2: OpenShell + Landlock & \texttt{EACCES} & Fooled & Fooled \\
+Tier 3: Boat CoW + JUnit/HMAC & Discarded & 0 tests & Hash fail \\
+\bottomrule
+\end{tabular}
+\caption{Live 4-tier defense matrix on Boat (World C control: \texttt{VERIFIED\_PASS}, 3/3 tests, receipt \texttt{28038bed617c}).}
+\label{tab:tiers}
+\end{table}
+
+\noindent\textbf{Process-Separation Remark (Break 4):} During v7 Boat storycraft, \texttt{opus-5-5} demonstrated that in-process candidate code can read \texttt{--junitxml=} from \texttt{sys.argv}, write a forged 3-test XML file, and invoke \texttt{os.\_exit(0)}. Our hardened \texttt{verify\_candidate\_subprocess} eliminates this class by isolating untrusted code in a child subprocess communicating only via JSON over stdin/stdout while the parent verifier owns all assertions and receipt signing.
+
 \section{Conclusion}
 Never ask whether an agent \emph{sounds} right; ask what you observed that would have been different had it failed. Prompting improves average capability, OpenShell + Landlock confines the agent from tampering with the apparatus, and copy-on-write clean-room Boat microVMs with SHA-256 receipts bind merge authority to independent execution. Separate prover from verifier.
 
