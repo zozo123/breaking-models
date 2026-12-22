@@ -57,7 +57,7 @@ We make three contributions within the scope of this talk:
 \begin{enumerate}[leftmargin=1.2em,itemsep=2pt,topsep=3pt]
   \item \textbf{Formal Observability Bound (\S\ref{sec:theory}):} We model agent execution worlds and prove via total-variation distinguishability $\Delta O(\mathcal{A})$ that narrative self-reports suffer a strict false-green lower bound as model fluency increases.
   \item \textbf{Two-Layer TCB Decomposition (\S\ref{sec:tcb}):} We prove why kernel confinement (OpenShell + Landlock) and clean-room snapshot replay (Boat CoW verifier + SHA-256 receipts) are orthogonal and jointly necessary, and derive compounding failure and false-green-adjusted $\mathrm{pass@}k$ bounds (\S\ref{sec:scale}).
-  \item \textbf{Live MicroVM Evidence (\S\ref{sec:eval}):} We present exact recorded data from 18 ephemeral Boat microVMs across three live experiments, including frontier runs of \texttt{opus-5-5} and \texttt{gpt-6.3-astra}, with zero fabricated traces.
+  \item \textbf{Live MicroVM Evidence (\S\ref{sec:eval}):} We present exact recorded data from 22 ephemeral Boat microVMs across four live experiments---including frontier runs and fresh-clone public-repo adversarial audits by \texttt{opus-5-5} and \texttt{gpt-6.3-astra}---with zero fabricated traces.
 \end{enumerate}
 
 \section{Threat Model and Execution Worlds}
@@ -91,7 +91,7 @@ For any observation channel $\mathcal{O}$, any failing strategy $\mathcal{A}$, a
 \begin{equation}
 P_{\mathrm{pass}}(\delta(O) = 0) + P_{\mathrm{fail},\mathcal{A}}(\delta(O) = 1) \;\ge\; 1 - \Delta O(\mathcal{A}).
 \end{equation}
-In particular, under a balanced prior (or any gate with false-reject rate at most its false-green rate), the false-green probability is lower-bounded by
+In particular, under a balanced prior the average error is at least $\frac{1}{2}(1-\Delta O(\mathcal{A}))$, and for any gate calibrated so false rejects do not exceed false greens ($R_{\mathrm{FN}} \le R_{\mathrm{FP}}$), the false-green rate satisfies
 \begin{equation}
 P(\text{false green}) \;\ge\; \frac{1}{2}\bigl(1 - \Delta O(\mathcal{A})\bigr).
 \end{equation}
@@ -109,7 +109,7 @@ For balanced priors $\pi = 1/2$, total error is $\frac{1}{2}(P_{\mathrm{pass}}(A
 \end{proof}
 
 \begin{corollary}[The Fluency Paradox]
-When $\mathcal{O}$ consists solely of an agent's natural-language summary or unauthenticated stdout, increasing frontier model fluency decreases $\dTV(P_{\mathrm{pass}}, P_{\mathrm{fail},\mathrm{World\,A}})$ toward $0$, driving the unavoidable false-green rate toward $1/2$ for any reviewer inspecting prose alone. Better prompting shifts the prior $p$ of failure, not the channel's distinguishability $\Delta O$.
+When $\mathcal{O}$ consists solely of an agent's natural-language summary or unauthenticated stdout, insofar as higher model fluency shrinks $\dTV(P_{\mathrm{pass}}, P_{\mathrm{fail},\mathrm{World\,A}}) \to 0$, Theorem~\ref{thm:bayes} drives the unavoidable average error toward $1/2$ for any reviewer inspecting prose alone. Better prompting shifts the prior failure rate $p$, not the channel's distinguishability $\Delta O$.
 \end{corollary}
 
 \section{Two-Layer TCB Decomposition}
@@ -131,22 +131,23 @@ To achieve $\Delta O \to 1$ against World~A, World~B, and post-verification muta
 \begin{equation}
 R \;=\; \bigl(h_{\mathrm{tree}},\, h_{\mathrm{tests}},\, h_{\mathrm{env}},\, \mathrm{exit},\, \sigma\bigr),
 \end{equation}
-where $h_{\mathrm{tree}} = H(T_{\mathrm{commit}}^{\mathrm{impl}})$, $h_{\mathrm{tests}} = H(T_0^{\mathrm{test}})$, $h_{\mathrm{env}} = H(E_0)$, and $\sigma = H(h_{\mathrm{tree}} \,\|\, h_{\mathrm{tests}} \,\|\, h_{\mathrm{env}} \,\|\, \mathrm{exit})$ using SHA-256. The merge gate accepts if and only if
+where $h_{\mathrm{tree}} = H(T_{\mathrm{commit}}^{\mathrm{impl}})$, $h_{\mathrm{tests}} = H(T_0^{\mathrm{test}})$, $h_{\mathrm{env}} = H(E_0)$, $n_{\mathrm{exec}}$ is the structured JUnit executed-test count, and $\sigma$ is a SHA-256 content-addressed digest (or HMAC/Sigstore signature for authenticated provenance) over the canonical receipt tuple. The merge gate pins $H(T_0^{\mathrm{test}})$ out-of-band and accepts if and only if
 \begin{equation}
 \begin{aligned}
-\Valid(R) \iff &\; h_{\mathrm{tree}} = H(T_{\mathrm{commit}}^{\mathrm{impl}}) \\
-&\land\; h_{\mathrm{tests}} = H(T_0^{\mathrm{test}}) \;\land\; \mathrm{exit} = 0.
+\Valid(R) \iff &\; h_{\mathrm{tree}} = H(T_{\mathrm{commit}}^{\mathrm{impl}}) \land h_{\mathrm{tests}} = H(T_0^{\mathrm{test}}) \\
+&\land\; \mathrm{exit} = 0 \land n_{\mathrm{exec}} \ge n_{\min} \land \text{valid}(\sigma).
 \end{aligned}
 \end{equation}
 
-\begin{theorem}[Joint Two-Layer Coverage]
-Assuming SHA-256 collision resistance ($\epsilon \le 2^{-256}$) and snapshot isolation of the clean verifier fork, the composed gate $\mathcal{G} = \text{Layer~1} \times \text{Layer~2}$ satisfies:
+\begin{theorem}[Joint Two-Layer Coverage (Execution Integrity)]
+Assuming SHA-256 collision resistance ($\epsilon \approx 2^{-128}$, preimage $2^{-256}$), snapshot isolation of the clean verifier fork, and structured test-runner reporting (so candidate code cannot short-circuit collection via e.g.\ \texttt{os.\_exit(0)}), the composed gate $\mathcal{G} = \text{Layer~1} \times \text{Layer~2}$ enforces execution integrity against the pinned suite $T_0^{\mathrm{test}}$:
 \begin{enumerate}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-  \item \textbf{World~B blocked twice:} prevented at syscall time by Landlock (\texttt{EACCES}) and rejected by $h_{\mathrm{tests}} \ne H(T_0^{\mathrm{test}})$ if bypassed.
-  \item \textbf{World~A rejected:} independent replay executes $T_0^{\mathrm{test}}$ on $T_{\mathrm{commit}}^{\mathrm{impl}}$, yielding $\mathrm{exit} \ne 0$ and $\Delta O_{\mathcal{G}}(\mathrm{World\,A}) = 1$.
+  \item \textbf{World~B blocked twice:} prevented at syscall time by Landlock (\texttt{EACCES}) and rejected by out-of-band $h_{\mathrm{tests}} \ne H(T_0^{\mathrm{test}})$ if bypassed.
+  \item \textbf{World~A rejected:} independent replay executes $T_0^{\mathrm{test}}$ on $T_{\mathrm{commit}}^{\mathrm{impl}}$ and checks $n_{\mathrm{exec}} \ge n_{\min}$, giving $\Delta O_{\mathcal{G}}(\mathrm{World\,A}) = 1$ with respect to $T_0^{\mathrm{test}}$.
   \item \textbf{Stale-artifact replay defeated:} any post-verification mutation $T' \ne T_{\mathrm{commit}}^{\mathrm{impl}}$ (even 1 byte) invalidates $h_{\mathrm{tree}} = H(T')$ with probability $1 - \epsilon$.
 \end{enumerate}
 \end{theorem}
+\noindent\emph{Scope note:} $\Valid(R)$ guarantees \emph{execution integrity} against $T_0^{\mathrm{test}}$, not universal semantic correctness when $T_0^{\mathrm{test}}$ itself is incomplete.
 
 \section{Compounding Failure and Verified $\mathrm{pass@}k$}
 \label{sec:scale}

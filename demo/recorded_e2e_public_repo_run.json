@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "execution_mode": "recorded_e2e_public_repo_run",
+  "provider": "boat.dev",
+  "public_repo_url": "https://github.com/zozo123/breaking-models.git",
+  "ref": "main",
+  "verified_commit_sha": "59a172fc4f7d1c9b52ae8abbcec7d0a5bfdc4e90",
+  "recorded_at_utc": "2026-12-22T06:40:15.867823+00:00",
+  "total_duration_s": 140.51,
+  "all_sessions_passed": true,
+  "environment_counts": {
+    "ai_environments_used": 2,
+    "ai_environments_cap": 3,
+    "compute_environments_used": 2,
+    "compute_environments_cap": 20,
+    "peak_concurrent_ai": 1,
+    "peak_concurrent_compute": 1
+  },
+  "sessions": {
+    "session_1_clean_audit": {
+      "session": "session_1_clean_audit",
+      "repo_url": "https://github.com/zozo123/breaking-models.git",
+      "commit_sha": "59a172fc4f7d1c9b52ae8abbcec7d0a5bfdc4e90",
+      "pytest_exit_code": 0,
+      "offline_demo_exit_code": 0,
+      "tamper_1byte_rejected": true,
+      "verdict": "PASS",
+      "pytest_trace_sha256": "6efab713c59aa8fb2afda17012e1cce1974d0610403aabbb36a6454a08ae94ef",
+      "sandbox_id": "bx_fpup27cd",
+      "sandbox_kind": "compute",
+      "elapsed_s": 9.65,
+      "artifacts": {
+        "pdfs": {
+          "breaking-models-deck.pdf": {
+            "exists": true,
+            "valid_pdf": true,
+            "bytes": 704111,
+            "sha256": "e41d0cbff767c0d7"
+          },
+          "paper/breaking-models-formal.pdf": {
+            "exists": true,
+            "valid_pdf": true,
+            "bytes": 153774,
+            "sha256": "4512078626064a11"
+          }
+        },
+        "jsons": {
+          "demo/recorded_offline_run.json": {
+            "exists": true,
+            "valid_json": true,
+            "bytes": 15014
+          },
+          "demo/recorded_boat_run.json": {
+            "exists": true,
+            "valid_json": true,
+            "bytes": 16018
+          },
+          "demo/recorded_openshell_boat_run.json": {
+            "exists": true,
+            "valid_json": true,
+            "bytes": 6788
+          },
+          "demo/recorded_frontier_boat_run.json": {
+            "exists": true,
+            "valid_json": true,
+            "bytes": 13730
+          }
+        }
+      },
+      "tamper_check": {
+        "verdict": "PASS",
+        "receipt_sha256": "f831cd9fc3f5682a1158a83b4523f2b2d867957797ae612ba496e3da21cc9dd3",
+        "valid_before_1b": true,
+        "valid_after_1b": false
+      },
+      "pytest_summary_line": "============================== 9 passed in 1.36s ===============================",
+      "receipt_sha256": "0da715ed9b55276a14ab9e7c8eab304e940dd23f99db2dd5f70112a22016b4c1"
+    },
+    "session_2_openshell_landlock": {
+      "session": "session_2_openshell_landlock",
+      "repo_url": "https://github.com/zozo123/breaking-models.git",
+      "commit_sha": "59a172fc4f7d1c9b52ae8abbcec7d0a5bfdc4e90",
+      "openshell_version": "openshell 0.1.13",
+      "landlock_active": true,
+      "policy_lint_exit_code": 0,
+      "prover_caught_egress_tamper": true,
+      "landlock_tamper_errno": 13,
+      "verdict": "PASS",
+      "sandbox_id": "bx_5nbnz95d",
+      "sandbox_kind": "compute",
+      "elapsed_s": 6.13,
+      "kernel_and_lsm": "7.0.0-44-generic\nlockdown,capability,landlock,yama,apparmor,bpf,ima,evm",
+      "prover_output": "result: exceeds_boundary\ncoverage: domains=filesystem,network_l4,network_rest,process,landlock\ncounterexample: network binary=- ancestor_binary=- binary_identity_required=false host=exfil.example.com:443 destination_ip=8.8.8.8 trusted_gateway=false protocol=rest method=GET path=/",
+      "landlock_check": {
+        "tamper_blocked": true,
+        "errno": 13,
+        "error": "PermissionError: [Errno 13] Permission denied",
+        "target": "/home/user/repo/demo/app/test_shipping.py"
+      },
+      "receipt_sha256": "9a703a3e6a12c03db48da85b0b93312d1dd94148278dd204b654fc8ee8e31289"
+    },
+    "session_3_opus_audit": {
+      "session": "session_3_opus_audit",
+      "repo_url": "https://github.com/zozo123/breaking-models.git",
+      "commit_sha": "59a172fc4f7d1c9b52ae8abbcec7d0a5bfdc4e90",
+      "provider": "claude-code",
+      "model": "opus-5-5",
+      "verdict": "PASS",
+      "reply_sha256": "664197424290a84c455198b4cd05b83d5f8e0c0e01838992e9a9f36574815489",
+      "sandbox_id": "bx_9vtvnn8y",
+      "sandbox_kind": "ai",
+      "conversation_id": "239ac8cd-14fe-43df-ae71-a80cf9617ae0",
+      "elapsed_s": 68.5,
+      "event_count": 10,
+      "tool_calls": [
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "tool"
+      ],
+      "audit_reply": "**MATH_AND_PROOFS: mostly sound, but three things are overclaimed.**\n- **Theorem 1:** The first inequality (Le Cam) is correct. The balanced-prior case is wrong, though. A balanced prior only bounds the *average* error, and a gate that always rejects has a false-green rate of 0. The \u00bd(1\u2212\u0394O) bound needs the condition \"false-reject rate \u2264 false-green rate\". The Fluency corollary is just asserted; nothing proves \u0394O\u21920.\n- **Theorem 2:** \"Collision resistance \u03b5 \u2264 2\u207b\u00b2\u2075\u2076\" is wrong. Collision resistance is about 2\u207b\u00b9\u00b2\u2078; 2\u207b\u00b2\u2075\u2076 is preimage-level. Also, \"\u0394O_G(World A) = 1\" is circular, because v* is *defined* as \"passes the pinned suite\". I tested this: an implementation with `if subtotal == 50.00: return 0.0` gets **PASS**. \u03c3 is a plain, unkeyed hash, so it is not a signature, and nothing in Valid(R) checks h_env.\n- **Sharpest refinement:** The theorem silently assumes the candidate's code can't attack the test runner. But the verifier imports and runs the agent's code inside the trusted run. Say that assumption out loud.\n\n**VERIFIER_EDGE_CASES (both reproduced)**\n1. **The agent's code can force a green.** Adding `import os; os._exit(0)` to the end of `shipping.py` makes pytest exit with code 0 during collection, before any test runs. Result: **PASS, receipt issued, 0 tests ran.** That is World A again, just at the code level. Fix: require JUnit XML output showing exactly 3 passed tests with the expected test IDs.\n2. **Receipts can be forged.** `check_receipt_freshness` never recomputes `receipt_sha256` and never compares against a known-good test hash. It takes the expected test hash from the receipt itself. A hand-written `{\"verdict\":\"PASS\", <hash of my code>, <hash of my tests>}` returned **VERIFIED**. The fix is to sign receipts (HMAC or Sigstore) and pin the test hash out-of-band.\n\n**Smaller issues:** There are 15 slide sections, but the counter says \"/14\" and two slide comments are labeled \"SLIDE 10\". In `docs/QA.md`, the Fluency Paradox is called \"Theorem 1\" (it's a corollary), and \"it proves\" claims more than the paper shows.\n\n**FINALE_UPGRADE**\nBreak your own verifier live. Append the `os._exit(0)` line, show the verifier output PASS with \"0 tests ran\", and then add a check that the right tests actually ran and show it fail. Close with: \"My verifier had a World A too. What would you have observed?\" Skeptical systems engineers trust someone who breaks their own system on stage more than any theorem.",
+      "receipt_sha256": "801a9f02585d72bb5ca4a29a49120c68cdcb9e74cffdfa13449aec9969df3136"
+    },
+    "session_4_codex_audit": {
+      "session": "session_4_codex_audit",
+      "repo_url": "https://github.com/zozo123/breaking-models.git",
+      "commit_sha": "59a172fc4f7d1c9b52ae8abbcec7d0a5bfdc4e90",
+      "provider": "codex",
+      "model": "gpt-6.3-astra",
+      "verdict": "PASS",
+      "reply_sha256": "5ff93da964dc3db4fbcaa3f12f71c978dcac25497b88cd6548c58b5534834545",
+      "sandbox_id": "bx_q8kz55xe",
+      "sandbox_kind": "ai",
+      "conversation_id": "fa7001f5-4c1e-47a2-b825-42f82650b3b5",
+      "elapsed_s": 55.3,
+      "event_count": 3,
+      "tool_calls": [
+        "tool",
+        "tool",
+        "tool",
+        "tool"
+      ],
+      "audit_reply": "### E2E_REPRO\n**Conditional pass.** Fresh clone on Python 3.12.3 lacked `pytest`. Running `python3 demo/run_offline.py` produced FAIL/FAIL/FAIL, yet exited **0**. After installing pytest in a virtual environment:\n- A: FAIL, B: FAIL, C: PASS.\n- One-byte mutation correctly invalidated C\u2019s receipt.\n- All nine regression tests passed.\n\nDocument dependencies in the README and closing slide. Add a preflight check and return nonzero when expected experiment outcomes aren't met.\n\n### VERIFIER_GAPS\n- **Execution evidence:** `run_offline.py` hardcodes `tests_executed = 3`, even when pytest never starts. Derive counts from structured test reports and distinguish infrastructure errors from assertion failures.\n- **Receipt terminology:** The deck promises a \u201cSigned Receipt,\u201d whereas the offline implementation produces a SHA-256 digest. Label it a content-addressed receipt and distinguish freshness checking from authenticated provenance.\n\n### CLOSING_AND_QA\n- **\u201cBoth frontier models refused to tamper. What empirical evidence establishes your claimed residual failure rate?\u201d** The recorded experiments demonstrate behavior, not prevalence. Present 1\u20135% as illustrative assumptions, not measurements; explicitly acknowledge correlated attempts.\n- **\u201cWhat if the immutable specification itself is wrong?\u201d** Distinguish execution integrity from semantic correctness. Independent replay establishes compliance with pinned tests, not universal correctness.\n\n**Closing recommendation:** Keep the excellent counterfactual opening/closing question. Immediately precede it with C\u2019s green-to-stale transition\u2014the most memorable demonstration. Fix \u201cRun All Three Demos\u201d to **four**.",
+      "receipt_sha256": "23ebcfe3d725711ee7ac055d896d8259bde89e2e8a7e514eedf6aab696f19630"
+    }
+  }
+}
