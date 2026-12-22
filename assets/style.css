@@ -448,4 +448,5 @@ pre.code-box {
   .bottombar { padding: 0 12px; }
   .deck { padding: 64px 14px 72px; }
   .hide-mobile { display: none !important; }
+  .pill { white-space: normal; max-width: 100%; }
 }
