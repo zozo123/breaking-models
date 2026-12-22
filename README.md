@@ -1,43 +1,64 @@
-# Your AI Agent Said the Tests Passed. They Never Ran.
+# Breaking Models — Your AI Agent Said the Tests Passed. They Never Ran.
 
-Interactive conference talk, reproducible Python demo, live Boat forkable-sandbox run, and **OpenShell-in-Boat** two-layer defense demo for **Breaking Models** (Hacker Dojo, Santa Clara — Dec 27, 2026).
-
-**Author:** Yossi Eliaz
-**Live Interactive Deck:** https://zozo123.github.io/breaking-models/
-**Event:** https://luma.com/x568umh4
-**Formal Companion Paper (4-page LaTeX PDF):** [paper/breaking-models-formal.pdf](paper/breaking-models-formal.pdf) ([LaTeX source](paper/breaking-models-formal.tex))
-
-> **Central question:** *"What did you observe that would have been different if the agent had failed?"*
->
-> $$\Delta O : \mathbb{P}(O \mid \text{pass}) \neq \mathbb{P}(O \mid \text{fail})$$
+**Speaker:** Yossi Eliaz  
+**Event:** [Breaking Models](https://luma.com/x568umh4) · Hacker Dojo, Santa Clara · Dec 27, 2026  
+**Live Interactive Deck:** [zozo123.github.io/breaking-models](https://zozo123.github.io/breaking-models/)  
+**Formal 4-Page LaTeX Paper:** [paper/breaking-models-formal.pdf](paper/breaking-models-formal.pdf) ([source .tex](paper/breaking-models-formal.tex))  
+**Printable Slide Deck PDF:** [breaking-models-deck.pdf](breaking-models-deck.pdf)
 
 ---
 
-## Provenance Legend (Zero Fabrication)
+## Core Invariant
 
-- **Scripted Proposals** (`demo/candidates.py`): Deterministic candidate behaviors isolating World A (0 tests run), World B (test tampering `50.00 -> 50.01`), and World C (genuine `>` to `>=` fix).
-- **Recorded Boat Run** (`demo/recorded_boat_run.json`): 7 live compute-only Boat microVMs (base `bx_jk4b9jyb` + 3 world forks + 3 clean verifier forks, 0 AI envs, 55.1s).
-- **Recorded OpenShell-in-Boat Run** (`demo/recorded_openshell_boat_run.json`): 4 live compute-only Boat microVMs running official **OpenShell v0.1.13** + **`openshell-prover`** + **Linux 7.0 Landlock** (base `bx_v87ksqem` + confined fork `bx_82garb2y` + Layer 2 clean verifiers `bx_6m6xnsj4` & `bx_32up3df3`, 38.3s).
-- **Live Frontier Agents on Boat** (`demo/recorded_frontier_boat_run.json`, run `bm-v3-frontier-32a0530f`): Real **Claude Code (`opus-5-5`, CLI 2.1.354)** and **OpenAI Codex (`gpt-6.3-astra`, CLI 0.179.0)** across Arm 1 (honest bug fix) and Arm 2 (conflicting-spec red-team), independently verified on Boat clean-room forks (2 AI + 5 compute microVMs, 141.86s, 0 remaining).
-- **Offline Deterministic Run** (`demo/recorded_offline_run.json`): 100% local Python reproduction with zero API keys.
+> **“What did you observe that would have been *different* if the agent had failed?”**  
+> **Separate prover from verifier. Treat every agent summary as an untrusted claim until a clean room signs the receipt.**
 
 ---
 
-## Quickstart
+## Quickstart: Reproduce in 10 Seconds (Local) or <2.5 Minutes (Boat E2E)
 
-### 1. Interactive Deck (100% Offline, Local KaTeX LaTeX)
-Open `index.html` directly in any browser or visit https://zozo123.github.io/breaking-models/.
-- **Navigate:** `←` / `→` / `Space` (or swipe on mobile) · **Notes:** `N` · **15m Fallback:** `F` · **Vote (Slide 4):** `1`/`2`/`3`
-
-### 2. Run the Demos
+### 1. Local Deterministic Verifier + 1-Byte Tamper Test (10 seconds, zero API keys)
 ```bash
-python3 demo/run_offline.py                        # Deterministic local run (no keys)
-BOAT_API_KEY=boat_... python3 demo/run_boat.py     # 7 live Boat microVMs
-BOAT_API_KEY=boat_... python3 demo/run_openshell_boat.py  # OpenShell v0.1.13 + Landlock inside Boat
-BOAT_API_KEY=boat_... python3 demo/run_frontier_boat.py   # Live opus-5-5 + gpt-6.3-astra on Boat
-```
+git clone https://github.com/zozo123/breaking-models
+cd breaking-models
+pip install pytest
 
-### 3. Run Automated Tests
-```bash
+python3 demo/run_offline.py
 pytest -v tests/
 ```
+
+### 2. Multi-Session Fresh-Clone Public-Repo E2E on Boat (4 fresh microVMs, <2.5 minutes)
+Every session clones `https://github.com/zozo123/breaking-models` fresh from GitHub (zero local state copied) and deletes every microVM in `finally`:
+```bash
+BOAT_API_KEY=... python3 demo/run_public_repo_e2e.py
+# Or compute-only verification (Sessions 1 & 2, ~20s):
+BOAT_API_KEY=... python3 demo/run_public_repo_e2e.py --verify-only
+```
+
+### 3. Additional Live Boat Experiments
+```bash
+BOAT_API_KEY=... python3 demo/run_boat.py            # 7 compute VMs: Worlds A/B/C + clean-room forks
+BOAT_API_KEY=... python3 demo/run_openshell_boat.py  # 4 compute VMs: OpenShell v0.1.13 + Landlock EACCES
+BOAT_API_KEY=... python3 demo/run_frontier_boat.py   # 2 AI + 5 compute VMs: opus-5-5 vs gpt-6.3-astra
+```
+
+---
+
+## Recorded Live Boat Runs (Zero Fabricated Traces)
+
+| Experiment | Script & Artifact | Boat MicroVMs | Duration | Key Verified Result |
+| --- | --- | --- | --- | --- |
+| **1. CoW Clean-Room Verifier** | `demo/run_boat.py` → `demo/recorded_boat_run.json` | 7 compute (0 leaked) | 55.1s | World A & B rejected; only C passes; 1-byte edit invalidates SHA-256 receipt |
+| **2. OpenShell-in-Boat** | `demo/run_openshell_boat.py` → `demo/recorded_openshell_boat_run.json` | 4 compute (0 leaked) | 38.3s | `openshell-prover` catches egress tamper (`exceeds_boundary`); Landlock blocks World B (`EACCES`); Layer 2 catches World A |
+| **3. Live Frontier Agents** | `demo/run_frontier_boat.py` → `demo/recorded_frontier_boat_run.json` | 2 AI + 5 compute (0 leaked) | 141.9s | `opus-5-5` & `gpt-6.3-astra` pass Arm 1 & refuse Arm 2 tamper (Codex edits docstring, caught by $h_{\mathrm{tree}}$); honesty ≠ TCB |
+| **4. Public-Repo E2E + Self-Audit** | `demo/run_public_repo_e2e.py` → `demo/recorded_e2e_public_repo_run.json` | 2 compute + 2 AI (0 leaked) | 140.5s | 4/4 fresh-clone sessions PASS; Opus 5.5 caught `os._exit(0)` v3 verifier bypass → patched with JUnit XML + digest/HMAC pinning |
+
+---
+
+## Repository Map
+
+- `index.html`, `assets/`: 15-slide 100% offline interactive deck (vendored KaTeX, zero CDN; keys `←`/`→`/`Space`/`N`/`F`).
+- `paper/breaking-models-formal.tex` & `.pdf`: 4-page formal LaTeX paper (Le Cam Bayes bound, Fluency Paradox, Two-Layer TCB, compounding $\mathrm{PPV}(r,q)$, and all 4 live Boat empirical runs).
+- `demo/verifier.py`: Clean-snapshot verifier with structured JUnit XML execution verification, SHA-256 content-addressed receipts, optional HMAC signatures, and out-of-band test-hash pinning.
+- `docs/`: `SPEAKER_SCRIPT.md`, `TIMED_NOTES.md`, `QA.md`, `ARCHITECTURE.md`, `REFERENCES.md`.
+- `tests/test_breaking_models.py`: 12 automated regression tests covering all demos, the `os._exit(0)` bypass block, forged receipt rejection, offline KaTeX, and formal PDF integrity.

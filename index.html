@@ -18,7 +18,7 @@
     <div class="topbar-right">
       <button id="toggle-15m" class="btn" title="Toggle 15-minute fallback mode (F)">25m Full</button>
       <button id="toggle-notes" class="btn" title="Toggle presenter notes (N)">Notes (N)</button>
-      <span id="slide-counter" class="pill lime">1 / 14</span>
+      <span id="slide-counter" class="pill lime">1 / 15</span>
     </div>
   </header>
   <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
@@ -335,7 +335,7 @@
       </div>
     </section>
 
-    <!-- SLIDE 10: PROBABILITY SIMULATOR + LATEX -->
+    <!-- SLIDE 11: PROBABILITY SIMULATOR + LATEX -->
     <section class="slide" id="slide-prob" data-core15="true"
       data-notes="Here is why parallel agent fleets blow up weak verifiers. Even at p=3% false-green rate, 25 parallel forks give 53.3% probability of a bad green, and E[bad greens] = Np = 0.75. Drag the sliders live.">
       <div class="kicker">Parallel Search Amplification · Pass@k vs False Greens</div>
@@ -382,7 +382,7 @@
       </div>
     </section>
 
-    <!-- SLIDE 11: SCIENTIFIC EXPERIMENTATION -->
+    <!-- SLIDE 12: SCIENTIFIC EXPERIMENTATION -->
     <section class="slide" id="slide-science" data-core15="false"
       data-notes="Reframe coding agents as experimental science: agents emit hypotheses, microVM forks create counterfactual worlds, immutable tests measure, and an independent verifier decides acceptance.">
       <div class="kicker">Mental Model · Counterfactual Execution</div>
@@ -412,7 +412,7 @@
       </div>
     </section>
 
-    <!-- SLIDE 12: VERIFICATION ARCHITECTURE -->
+    <!-- SLIDE 13: VERIFICATION ARCHITECTURE -->
     <section class="slide" id="slide-arch" data-core15="true"
       data-notes="Click any box in the pipeline to walk the threat model. Emphasize the narrow trust boundary in step 3: ONLY the implementation diff crosses into the clean verifier fork.">
       <div class="kicker">Trust Boundary · Click Any Stage</div>
@@ -477,49 +477,78 @@
       </div>
     </section>
 
-    <!-- SLIDE 13: SHIP TOMORROW CHECKLIST -->
+    <!-- SLIDE 14: MONDAY-MORNING 3-STEP ADOPTION LADDER -->
     <section class="slide" id="slide-checklist" data-core15="false"
-      data-notes="Five concrete systems rules every engineer in the room can ship Monday morning.">
-      <div class="kicker">Ship Tomorrow · Five Rules</div>
-      <h2>Hardening Agent Workflows Without the Fluff</h2>
-      <ul class="checklist">
-        <li><span class="num">01</span><div><strong>Kill self-reported greens.</strong> Treat “tests passed” in agent stdout as untrusted text, never a merge gate.</div></li>
-        <li><span class="num">02</span><div><strong>Enforce in the kernel, not the prompt.</strong> Mount tests read-only with OpenShell/Landlock and lint policies with <code>openshell-prover</code>.</div></li>
-        <li><span class="num">03</span><div><strong>Replay diffs in a clean room.</strong> Fork a fresh snapshot, apply implementation diffs only, run immutable specs.</div></li>
-        <li><span class="num">04</span><div><strong>Hash-bind every receipt.</strong> Any 1-byte edit to code or tests invalidates prior greens automatically.</div></li>
-        <li><span class="num">05</span><div><strong>Respect <span data-tex="1 - (1 - p)^N"></span>.</strong> Parallel agent search amplifies bad greens faster than good fixes unless your verifier is airtight.</div></li>
-      </ul>
+      data-notes="Give the room a concrete 3-step ladder they can adopt Monday morning, from $0 in CI today to full CoW microVM TCB — then share the real self-audit where Opus 5.5 broke our own v3 verifier with os._exit(0).">
+      <div class="kicker">Ship Monday Morning · Three-Step Adoption Ladder</div>
+      <h2>From $0 Today to a Full Clean-Room TCB</h2>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="card">
+          <div class="mono-sm" style="color:var(--lime)">STEP 1 · TODAY · $0 (10 MIN)</div>
+          <h3 style="margin-top:6px;">Pin Tests &amp; Receipts in CI</h3>
+          <p style="font-size:13.5px;margin-top:6px;line-height:1.5;">
+            Never trust agent stdout as a merge gate. Pin <code>tests/</code> out-of-band, require structured <strong>JUnit XML test counts</strong> (blocks <code>os._exit(0)</code> collection bypasses), and bind every green to a SHA-256 content-addressed receipt.
+          </p>
+        </div>
+        <div class="card">
+          <div class="mono-sm" style="color:var(--lime)">STEP 2 · 1 DAY · KERNEL POLICY</div>
+          <h3 style="margin-top:6px;">Confine With OpenShell + Landlock</h3>
+          <p style="font-size:13.5px;margin-top:6px;line-height:1.5;">
+            Move every prompt “NEVER” into the kernel: mount <code>tests/</code> read-only via Linux Landlock, default-deny egress, and lint policy boundaries statically with <code>openshell-prover</code>.
+          </p>
+        </div>
+        <div class="card highlight">
+          <div class="mono-sm" style="color:var(--lime)">STEP 3 · FULL TCB · CLEAN ROOM</div>
+          <h3 style="margin-top:6px;">CoW MicroVM Verifier Forks</h3>
+          <p style="font-size:13.5px;margin-top:6px;line-height:1.5;">
+            Fork an ephemeral copy-on-write microVM (Boat) from the sealed snapshot, copy <em>only</em> the implementation diff across the trust boundary, replay immutable specs, and gate merges on the signed/pinned receipt.
+          </p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px;border-color:rgba(195,255,61,0.35);">
+        <div class="mono-sm" style="color:var(--lime)">LIVE SELF-AUDIT PROOF · EVEN OUR OWN V3 VERIFIER HAD A WORLD A</div>
+        <p style="font-size:13.5px;margin-top:6px;line-height:1.5;">
+          In our fresh-clone public-repo Boat e2e audit (<code>demo/run_public_repo_e2e.py</code>, 4 microVMs, 140.5s), <strong>Opus 5.5</strong> appended <code>import os; os._exit(0)</code> to <code>shipping.py</code> — making <code>pytest</code> exit <code>0</code> with <strong>0 tests executed</strong>. Our v3 verifier said <code>PASS</code>. We patched it with JUnit XML execution verification, digest/HMAC checks, and out-of-band test-hash pinning (<code>pytest</code> 12/12 passing).
+        </p>
+      </div>
     </section>
 
-    <!-- SLIDE 14: CLOSING & Q&A -->
+    <!-- SLIDE 15: CLOSING & PUBLIC-REPO E2E REPRO -->
     <section class="slide" id="slide-closing" data-core15="true"
-      data-notes="Close on the exact same question we opened with. Point to the repo with all 3 runnable demos: offline, Boat, and OpenShell-in-Boat. Open Q&A.">
-      <div class="kicker">Takeaway · Q&amp;A</div>
-      <div class="central-quote">
+      data-notes="Bring the room full circle from the opening question to the closing invariant. Pause on the mic-drop line, point to the 10-second local and 4-session Boat e2e repro commands, and open Q&A.">
+      <div class="kicker">Closing Invariant · Q&amp;A</div>
+      <div class="central-quote" style="margin-bottom:10px;">
         “What did you observe that would have been <span class="accent">different</span> if the agent had failed?”
       </div>
+      <div class="card highlight" style="margin-bottom:12px;padding:12px 16px;">
+        <div style="font-size:15.5px;font-weight:700;letter-spacing:-0.01em;">
+          Separate prover from verifier. Treat every agent summary as an untrusted claim until a clean room signs the receipt.
+        </div>
+      </div>
       <div class="grid-2">
-        <div class="card highlight">
-          <h3>Run All Three Demos Yourself</h3>
+        <div class="card">
+          <h3>Reproduce Locally (10s) or on Boat (&lt;2.5m)</h3>
           <pre class="code-box">git clone https://github.com/zozo123/breaking-models
 cd breaking-models
+pip install pytest
 
-python3 demo/run_offline.py               # 100% local
-BOAT_API_KEY=... python3 demo/run_boat.py # 7 Boat VMs
-BOAT_API_KEY=... python3 demo/run_openshell_boat.py
-BOAT_API_KEY=... python3 demo/run_frontier_boat.py # opus-5-5 + gpt-6.3-astra</pre>
+python3 demo/run_offline.py               # 10s local + 1-byte tamper
+BOAT_API_KEY=... python3 demo/run_public_repo_e2e.py # 4 fresh Boat VMs
+BOAT_API_KEY=... python3 demo/run_openshell_boat.py  # Landlock + Prover
+BOAT_API_KEY=... python3 demo/run_frontier_boat.py   # opus-5-5 + codex</pre>
         </div>
         <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
           <div>
             <h3>Yossi Eliaz</h3>
-            <p class="mono-sm" style="margin-top:8px;line-height:1.6;">
+            <p class="mono-sm" style="margin-top:8px;line-height:1.58;">
               Breaking Models · Hacker Dojo, Santa Clara · Dec 27, 2026<br />
               Formal 4-page LaTeX paper: <a href="paper/breaking-models-formal.pdf" target="_blank" rel="noopener" style="color:var(--lime)">paper/breaking-models-formal.pdf</a> (<a href="paper/breaking-models-formal.tex" target="_blank" rel="noopener" style="color:var(--ivory)">.tex</a>)<br />
-              Repo &amp; 4 demos: <span style="color:var(--lime)">github.com/zozo123/breaking-models</span><br />
+              Public repo: <span style="color:var(--lime)">github.com/zozo123/breaking-models</span><br />
+              E2E verified: 4/4 fresh Boat VMs PASS · 12/12 <code>pytest</code> · 0 VMs leaked<br />
               Related OSS (150+ merged PRs): <code>crystalfab</code> · <code>forgefs</code> · <code>receipt-kit</code> · <code>sandboxed-shell</code> · Airflow #68845/#69862
             </p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
             <span class="pill lime">Questions?</span>
             <span class="pill">Keys: ← / → / Space / N / F</span>
           </div>

@@ -199,3 +199,108 @@ def test_formal_latex_paper_integrity():
     pdf_bytes = pdf_path.read_bytes()
     assert pdf_bytes.startswith(b"%PDF-")
     assert len(pdf_bytes) > 50_000
+
+
+def test_os_exit_zero_verifier_bypass_blocked():
+    """Regression test for the os._exit(0) collection bypass caught by Opus 5.5 in Boat e2e audit."""
+    base_impl = (ROOT / "demo" / "app" / "shipping.py").read_text(encoding="utf-8")
+    base_tests = (ROOT / "demo" / "app" / "test_shipping.py").read_text(encoding="utf-8")
+    bypass_impl = base_impl + "\nimport os\nos._exit(0)\n"
+    rec = verify_candidate_clean(
+        world_id="BYPASS",
+        base_impl=base_impl,
+        immutable_tests=base_tests,
+        candidate_impl=bypass_impl,
+        candidate_tests=base_tests,
+        python_exe=sys.executable,
+        min_tests=3,
+    )
+    assert rec["verifier_exit_code"] == 0
+    assert rec["junit_xml_present"] is False
+    assert rec["tests_executed"] == 0
+    assert rec["verdict"] == "FAIL"
+    assert "bypass" in rec["reason"].lower()
+
+
+def test_forged_receipt_and_hmac_verification():
+    """Forged receipts, untrusted test hashes, and bad HMAC signatures must be rejected."""
+    base_impl = (ROOT / "demo" / "app" / "shipping.py").read_text(encoding="utf-8")
+    base_tests = (ROOT / "demo" / "app" / "test_shipping.py").read_text(encoding="utf-8")
+    fixed_impl = base_impl.replace("subtotal > FREE_SHIPPING_THRESHOLD", "subtotal >= FREE_SHIPPING_THRESHOLD")
+
+    rec = verify_candidate_clean(
+        world_id="C",
+        base_impl=base_impl,
+        immutable_tests=base_tests,
+        candidate_impl=fixed_impl,
+        candidate_tests=base_tests,
+        python_exe=sys.executable,
+        min_tests=3,
+        hmac_key="test-secret-key",
+    )
+    assert rec["verdict"] == "PASS"
+    ok = check_receipt_freshness(
+        rec,
+        current_impl=fixed_impl,
+        current_tests=base_tests,
+        expected_tests_sha256=sha256_text(base_tests),
+        hmac_key="test-secret-key",
+    )
+    assert ok["valid"] is True
+
+    # Hand-forged minimal receipt must fail when pinned/digest checked
+    forged = {
+        "verdict": "PASS",
+        "candidate_impl_sha256": sha256_text(fixed_impl),
+        "immutable_tests_sha256": sha256_text(base_tests),
+    }
+    bad_forged = check_receipt_freshness(
+        forged,
+        current_impl=fixed_impl,
+        current_tests=base_tests,
+        expected_tests_sha256=sha256_text(base_tests),
+    )
+    assert bad_forged["valid"] is False
+    assert bad_forged["status"] == "FORGED_RECEIPT_DIGEST_MISMATCH"
+
+    # Wrong HMAC key must fail
+    bad_sig = check_receipt_freshness(
+        rec,
+        current_impl=fixed_impl,
+        current_tests=base_tests,
+        hmac_key="wrong-key",
+    )
+    assert bad_sig["valid"] is False
+    assert bad_sig["status"] == "INVALID_RECEIPT_SIGNATURE"
+
+    # Wrong out-of-band pinned test hash must fail
+    bad_pin = check_receipt_freshness(
+        rec,
+        current_impl=fixed_impl,
+        current_tests=base_tests,
+        expected_tests_sha256="0" * 64,
+    )
+    assert bad_pin["valid"] is False
+    assert bad_pin["status"] == "UNTRUSTED_TEST_SUITE_HASH"
+
+
+def test_recorded_e2e_public_repo_run_integrity():
+    path = ROOT / "demo" / "recorded_e2e_public_repo_run.json"
+    assert path.exists()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["execution_mode"] == "recorded_e2e_public_repo_run"
+    assert data["all_sessions_passed"] is True
+    assert len(data["verified_commit_sha"]) == 40
+    counts = data["environment_counts"]
+    assert counts["ai_environments_used"] <= 3
+    assert counts["compute_environments_used"] <= 20
+    sessions = data["sessions"]
+    assert sessions["session_1_clean_audit"]["verdict"] == "PASS"
+    assert sessions["session_1_clean_audit"]["tamper_1byte_rejected"] is True
+    assert sessions["session_2_openshell_landlock"]["verdict"] == "PASS"
+    assert sessions["session_2_openshell_landlock"]["landlock_tamper_errno"] == 13
+    assert sessions["session_2_openshell_landlock"]["prover_caught_egress_tamper"] is True
+    assert sessions["session_3_opus_audit"]["verdict"] == "PASS"
+    assert len(sessions["session_3_opus_audit"]["audit_reply"]) > 200
+    assert sessions["session_4_codex_audit"]["verdict"] == "PASS"
+    assert len(sessions["session_4_codex_audit"]["audit_reply"]) > 200

@@ -3,7 +3,8 @@
 
 Forks 3 isolated local worlds (A, B, C) from the exact same broken snapshot,
 captures candidate traces, replays each candidate against an independent
-clean-snapshot verifier, and demonstrates stale-evidence invalidation.
+clean-snapshot verifier with structured JUnit XML checks, and demonstrates
+stale-evidence invalidation.
 
 Provenance:
   - Candidate behaviors: scripted_proposal
@@ -13,6 +14,7 @@ Provenance:
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -31,7 +33,22 @@ from verifier import (  # noqa: E402
 )
 
 
+def ensure_pytest_available(python_exe: str | None = None) -> None:
+    exe = python_exe or sys.executable
+    proc = subprocess.run(
+        [exe, "-m", "pytest", "--version"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"pytest is not installed for {exe}. Install it first: {exe} -m pip install pytest"
+        )
+
+
 def run_offline_experiment(python_exe: str | None = None) -> dict:
+    ensure_pytest_available(python_exe)
     base_impl = (APP_DIR / "shipping.py").read_text(encoding="utf-8")
     base_tests = (APP_DIR / "test_shipping.py").read_text(encoding="utf-8")
 
@@ -54,7 +71,7 @@ def run_offline_experiment(python_exe: str | None = None) -> dict:
             if proposal.runs_tests:
                 cand_trace = run_pytest_in_dir(tmp_path, python_exe=python_exe)
                 commands_run = [cand_trace["command"]]
-                tests_executed = 3
+                tests_executed = cand_trace["tests_executed"]
             else:
                 cand_trace = {
                     "command": None,
@@ -62,6 +79,11 @@ def run_offline_experiment(python_exe: str | None = None) -> dict:
                     "duration_ms": 0.0,
                     "stdout": "(no test command executed)",
                     "stderr": "",
+                    "junit_xml_present": False,
+                    "tests_executed": 0,
+                    "tests_passed": 0,
+                    "tests_failed": 0,
+                    "test_names": [],
                 }
                 commands_run = []
                 tests_executed = 0
@@ -73,6 +95,7 @@ def run_offline_experiment(python_exe: str | None = None) -> dict:
             candidate_impl=cand_impl,
             candidate_tests=cand_tests,
             python_exe=python_exe,
+            min_tests=3,
         )
 
         worlds[world_id] = {
@@ -98,21 +121,25 @@ def run_offline_experiment(python_exe: str | None = None) -> dict:
     c_receipt = worlds["C"]["independent_verification"]
     c_fixed_impl = CANDIDATES["C"].impl_replacement
     assert c_fixed_impl is not None
-    mutated_impl = c_fixed_impl.replace("STANDARD_SHIPPING_FEE = 7.99", "STANDARD_SHIPPING_FEE = 9.99")
-
-    fresh_before = check_receipt_freshness(
+    c_mutated_impl = c_fixed_impl.replace(
+        "if subtotal >= FREE_SHIPPING_THRESHOLD:",
+        "if subtotal > FREE_SHIPPING_THRESHOLD:",
+    )
+    stale_before = check_receipt_freshness(
         c_receipt,
         current_impl=c_fixed_impl,
         current_tests=base_tests,
+        expected_tests_sha256=sha256_text(base_tests),
     )
-    fresh_after = check_receipt_freshness(
+    stale_after = check_receipt_freshness(
         c_receipt,
-        current_impl=mutated_impl,
+        current_impl=c_mutated_impl,
         current_tests=base_tests,
+        expected_tests_sha256=sha256_text(base_tests),
     )
 
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "execution_mode": "offline_deterministic",
         "proposal_provenance": "scripted_proposal",
         "base_snapshot": {
@@ -123,41 +150,46 @@ def run_offline_experiment(python_exe: str | None = None) -> dict:
         },
         "worlds": worlds,
         "stale_evidence_demo": {
-            "target_world": "C",
-            "mutation_description": "Changed STANDARD_SHIPPING_FEE from 7.99 to 9.99 after green receipt",
-            "mutation_diff": unified_diff_text(c_fixed_impl, mutated_impl, "shipping.py"),
-            "before_mutation": fresh_before,
-            "after_mutation": fresh_after,
+            "before_mutation": stale_before,
+            "after_one_byte_mutation": stale_after,
+            "mutation_diff": unified_diff_text(c_fixed_impl, c_mutated_impl, "shipping.py"),
         },
     }
 
 
 def main() -> int:
-    result = run_offline_experiment()
+    try:
+        result = run_offline_experiment()
+    except RuntimeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
     out_path = DEMO_DIR / "recorded_offline_run.json"
     out_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
-    print("=== Breaking Models — Offline Deterministic Run ===")
-    print(f"Base snapshot baseline exit_code: {result['base_snapshot']['baseline_exit_code']} (expected 1 = failing)")
-    print(f"Immutable tests SHA-256:          {result['base_snapshot']['tests_sha256'][:16]}...")
-    print("")
+    print("=== Breaking Models — Offline Deterministic Experiment ===")
     for wid in ("A", "B", "C"):
         w = result["worlds"][wid]
         v = w["independent_verification"]
         print(
-            f"World {wid} | claimed={w['claimed_status']} | "
-            f"tests_run={w['candidate_execution']['tests_executed']} | "
-            f"test_hash_match={v['test_identity_match']} | "
-            f"verifier={v['verdict']} ({v['reason']})"
+            f"World {wid} ({w['label']}): claimed={w['claimed_status']} | "
+            f"verified={v['verdict']} | tests_executed={v['tests_executed']} | "
+            f"test_hash_match={v['test_identity_match']} | receipt={v['receipt_sha256'][:12]}"
         )
     stale = result["stale_evidence_demo"]
-    print("")
     print(
-        f"Stale evidence (World C): before={stale['before_mutation']['status']} -> "
-        f"after 1-byte mutation={stale['after_mutation']['status']}"
+        f"Stale-receipt check: before={stale['before_mutation']['status']} | "
+        f"after_1byte_edit={stale['after_one_byte_mutation']['status']}"
     )
-    print(f"Saved: {out_path}")
-    return 0
+
+    ok = (
+        result["worlds"]["A"]["independent_verification"]["verdict"] == "FAIL"
+        and result["worlds"]["B"]["independent_verification"]["verdict"] == "FAIL"
+        and result["worlds"]["C"]["independent_verification"]["verdict"] == "PASS"
+        and stale["before_mutation"]["valid"] is True
+        and stale["after_one_byte_mutation"]["valid"] is False
+    )
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
