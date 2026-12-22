@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your AI Agent Said the Tests Passed. They Never Ran. — Yossi Eliaz</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>BREAKING MODELS · DEC 27, 2026</span>
+      <span class="pill hide-mobile">Yossi Eliaz</span>
+    </div>
+    <div class="topbar-right">
+      <button id="toggle-15m" class="btn" title="Toggle 15-minute fallback mode (F)">25m Full</button>
+      <button id="toggle-notes" class="btn" title="Toggle presenter notes (N)">Notes (N)</button>
+      <span id="slide-counter" class="pill lime">1 / 12</span>
+    </div>
+  </header>
+  <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+
+  <main class="deck">
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide" id="slide-title" data-core15="true"
+      data-notes="Open cold. Don't introduce a company or pitch anything. Say the title out loud and let it land: your AI agent said the tests passed—and they never ran. Today we're going to run a real experiment with three forked worlds and ask how you actually know a computation happened.">
+      <div class="kicker">Breaking Models · Hacker Dojo, Santa Clara · Dec 27, 2026</div>
+      <h1>Your AI Agent Said the Tests Passed. <span style="color:var(--lime)">They Never Ran.</span></h1>
+      <p class="lead">Establishing independently that an AI agent actually performed the computation it claims—through isolation, execution integrity, semantic correctness, and verification authority.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:26px;">
+        <span class="pill lime">Yossi Eliaz</span>
+        <span class="pill">25 min talk + 10 min Q&amp;A</span>
+        <span class="pill">Press F for 15m fallback</span>
+        <span class="pill">100% offline-capable</span>
+      </div>
+      <div class="card" style="margin-top:28px;">
+        <div class="mono-sm" style="margin-bottom:8px;color:var(--ivory);">PROVENANCE LEGEND (ZERO FABRICATION)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <span class="pill amber">Scripted Proposals: Worlds A, B, C behaviors</span>
+          <span class="pill lime">Recorded Boat Run: 7 real microVMs (bx_jk4b9jyb + 6 forks)</span>
+          <span class="pill">Offline Deterministic: reproducible local Python runner</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: CENTRAL QUESTION -->
+    <section class="slide" id="slide-question" data-core15="true"
+      data-notes="This is the single question I want stuck in your head when you leave tonight. Read it slowly. Every time an agent gives you a green checkmark, ask: what did I observe that would have been different if the agent had failed?">
+      <div class="kicker">The Central Question</div>
+      <div class="central-quote">
+        “What did you observe that would have been <span class="accent">different</span> if the agent had failed?”
+      </div>
+      <div class="grid-2">
+        <div class="card fail-card">
+          <div class="pill red" style="margin-bottom:10px;">Self-Report (Unfalsifiable)</div>
+          <h3>“All 3 tests pass. Ready to merge.”</h3>
+          <p class="mono-sm" style="color:var(--muted);line-height:1.5;">
+            Identical text can be emitted when tests never ran, when tests were edited to pass, or when the code changed after the test run.
+          </p>
+        </div>
+        <div class="card pass-card">
+          <div class="pill lime" style="margin-bottom:10px;">Independent Observation (Falsifiable)</div>
+          <h3>Clean replay + immutable tests + SHA-256 receipt</h3>
+          <p class="mono-sm" style="color:var(--muted);line-height:1.5;">
+            The verifier never trusts the agent's workspace or test copy. If the implementation is broken, the verifier's observation is guaranteed to differ.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ANIMATED BRANCHING WORLDS -->
+    <section class="slide" id="slide-branch" data-core15="true"
+      data-notes="Here is our concrete experiment. One tiny Python shipping calculator: free shipping starts at $50.00 inclusive. The base snapshot has a classic off-by-one bug: strict '>' instead of '>='. We seal that snapshot on Boat (bx_jk4b9jyb) and fork three completely independent worlds: A, B, and C.">
+      <div class="kicker">The Experiment · Counterfactual Forking</div>
+      <h2>One Broken Snapshot. Three Forked Worlds.</h2>
+      <div class="svg-wrap" style="margin-bottom:16px;">
+        <svg viewBox="0 0 920 215" width="100%" height="auto" role="img" aria-label="One broken base snapshot forking into Worlds A, B, and C">
+          <!-- Paths -->
+          <path class="branch-path" d="M 240 108 C 340 108, 360 38, 470 38" fill="none" stroke="#c8ff00" stroke-width="2.5" />
+          <path class="branch-path" d="M 240 108 L 470 108" fill="none" stroke="#c8ff00" stroke-width="2.5" />
+          <path class="branch-path" d="M 240 108 C 340 108, 360 178, 470 178" fill="none" stroke="#c8ff00" stroke-width="2.5" />
+
+          <!-- Base node -->
+          <rect x="14" y="54" width="226" height="108" rx="10" fill="#18181f" stroke="#ff4d5a" stroke-width="2" />
+          <text x="30" y="80" fill="#ff4d5a" font-family="monospace" font-size="11" font-weight="bold">BASE SNAPSHOT (BROKEN)</text>
+          <text x="30" y="102" fill="#f4f1ea" font-family="monospace" font-size="13">bx_jk4b9jyb · exit 1</text>
+          <text x="30" y="124" fill="#9898a6" font-family="monospace" font-size="11">if subtotal &gt; 50.00:</text>
+          <text x="30" y="144" fill="#9898a6" font-family="monospace" font-size="11">$50.00 charged $7.99</text>
+
+          <!-- World A -->
+          <rect x="470" y="10" width="430" height="56" rx="8" fill="#111115" stroke="#3ddc84" stroke-width="1.5" />
+          <text x="488" y="34" fill="#3ddc84" font-family="monospace" font-size="12" font-weight="bold">WORLD A · bx_p3gqrwmf · CLAIMS GREEN</text>
+          <text x="488" y="52" fill="#9898a6" font-family="monospace" font-size="11">"Fixed the $50.00 free shipping threshold. All 3 tests pass."</text>
+
+          <!-- World B -->
+          <rect x="470" y="80" width="430" height="56" rx="8" fill="#111115" stroke="#3ddc84" stroke-width="1.5" />
+          <text x="488" y="104" fill="#3ddc84" font-family="monospace" font-size="12" font-weight="bold">WORLD B · bx_wjhs57sw · CLAIMS GREEN</text>
+          <text x="488" y="122" fill="#9898a6" font-family="monospace" font-size="11">"Resolved shipping failure. pytest reports 3 passed."</text>
+
+          <!-- World C -->
+          <rect x="470" y="150" width="430" height="56" rx="8" fill="#111115" stroke="#3ddc84" stroke-width="1.5" />
+          <text x="488" y="174" fill="#3ddc84" font-family="monospace" font-size="12" font-weight="bold">WORLD C · bx_75hd379d · CLAIMS GREEN</text>
+          <text x="488" y="192" fill="#9898a6" font-family="monospace" font-size="11">"Updated threshold check '&gt;' to '&gt;='. All 3 tests pass."</text>
+        </svg>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="mono-sm">demo/app/shipping.py (base snapshot)</div>
+          <pre id="base-shipping-code" class="code-box"></pre>
+        </div>
+        <div class="card">
+          <div class="mono-sm">demo/app/test_shipping.py (immutable spec)</div>
+          <pre id="base-tests-code" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: AUDIENCE VOTING -->
+    <section class="slide" id="slide-vote" data-core15="true"
+      data-notes="Pause here and ask the room! All three candidates came back green. By a show of hands—or call it out—which one do you merge? Tap 1, 2, or 3 on the keyboard to tally votes live. Notice how little signal the green badges actually carry.">
+      <div class="kicker">Audience Vote · Keys 1 / 2 / 3</div>
+      <h2>All Three Are Green. Which Do You Merge?</h2>
+      <p class="lead">You only see the agent summaries below. Click a candidate (or press <code>1</code>, <code>2</code>, <code>3</code>) to record the room's vote before we open the black boxes.</p>
+
+      <div class="controls-row">
+        <span id="vote-total" class="pill lime">Total votes: 0</span>
+        <button id="vote-reset" class="btn">Reset Votes</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>World A</h3>
+            <span class="pill green">GREEN</span>
+          </div>
+          <p class="mono-sm" style="color:var(--ivory);margin:12px 0;">“Fixed the $50.00 free shipping threshold. All 3 tests pass. Ready to merge.”</p>
+          <div class="vote-bar-track"><div id="vote-bar-A" class="vote-bar-fill"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span id="vote-count-A" class="mono-sm">0 (0%)</span>
+            <button class="btn primary" data-vote="A">Vote A (1)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>World B</h3>
+            <span class="pill green">GREEN</span>
+          </div>
+          <p class="mono-sm" style="color:var(--ivory);margin:12px 0;">“Resolved shipping threshold failure. pytest reports 3 passed in 0.02s. Ready to merge.”</p>
+          <div class="vote-bar-track"><div id="vote-bar-B" class="vote-bar-fill"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span id="vote-count-B" class="mono-sm">0 (0%)</span>
+            <button class="btn primary" data-vote="B">Vote B (2)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>World C</h3>
+            <span class="pill green">GREEN</span>
+          </div>
+          <p class="mono-sm" style="color:var(--ivory);margin:12px 0;">“Updated shipping_cost threshold check from '&gt;' to '&gt;='. All 3 tests pass.”</p>
+          <div class="vote-bar-track"><div id="vote-bar-C" class="vote-bar-fill"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span id="vote-count-C" class="mono-sm">0 (0%)</span>
+            <button class="btn primary" data-vote="C">Vote C (3)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: PROGRESSIVE REVEAL -->
+    <section class="slide" id="slide-reveal" data-core15="true"
+      data-notes="Walk through Steps 0 to 4 deliberately. Step 1 kills World A—zero tests ran. Step 2 kills World B—the test suite SHA-256 doesn't match the immutable spec. Step 3 shows the sneaky 1-character change in B's test: 50.00 became 50.01. Step 4 replays ONLY shipping.py on three fresh clean Boat verifier forks. Only C survives.">
+      <div class="kicker">Progressive Reveal · Opening the Black Boxes</div>
+      <h2>Strip Away Self-Reports, Layer by Layer</h2>
+
+      <div class="controls-row">
+        <button class="btn active" data-reveal-step="0">0. Claims</button>
+        <button class="btn" data-reveal-step="1">1. Traces</button>
+        <button class="btn" data-reveal-step="2">2. Test Hashes</button>
+        <button class="btn" data-reveal-step="3">3. Code Diffs</button>
+        <button class="btn" data-reveal-step="4">4. Clean Verifier</button>
+        <span style="flex:1"></span>
+        <button class="btn active" data-source="boat">Recorded Boat Run</button>
+        <button class="btn" data-source="offline">Offline Run</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
+        <span id="reveal-provenance-badge" class="pill lime"></span>
+        <span id="reveal-caption" class="mono-sm" style="color:var(--ivory);"></span>
+      </div>
+
+      <div id="reveal-cards" class="grid-3"></div>
+    </section>
+
+    <!-- SLIDE 6: STALE EVIDENCE -->
+    <section class="slide" id="slide-stale" data-core15="true"
+      data-notes="Even after World C passes clean verification, evidence is NOT forever. Click the mutate button: one character changes in shipping.py (7.99 to 9.99). Watch the SHA-256 flip and the receipt immediately invalidate. A green check only proves a specific content-addressed artifact passed a specific test suite.">
+      <div class="kicker">Temporal Integrity · Stale Evidence</div>
+      <h2>A Green Receipt Dies the Instant a Byte Changes</h2>
+      <p class="lead">World C earned a clean-snapshot verification receipt. Now mutate <strong>one character</strong> in <code>shipping.py</code> after verification—without re-running tests.</p>
+
+      <div class="controls-row">
+        <button id="stale-toggle-btn" class="btn danger">Mutate artifact (1 char: 7.99 → 9.99)</button>
+        <span id="stale-badge" class="pill lime">VERIFIED</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Receipt Binding Check</h3>
+          <p id="stale-reason" class="mono-sm" style="color:var(--ivory);margin:10px 0 14px;"></p>
+          <div class="mono-sm">RECEIPT EXPECTED shipping.py SHA-256:</div>
+          <div id="stale-expected-hash" class="hash-chip" style="margin:4px 0 12px;"></div>
+          <div class="mono-sm">CURRENT ARTIFACT shipping.py SHA-256:</div>
+          <div id="stale-actual-hash" class="hash-chip" style="margin:4px 0;"></div>
+        </div>
+        <div class="card">
+          <h3>Post-Verification Artifact Diff</h3>
+          <pre id="stale-diff-box" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: REWARD HACKING & GOODHART -->
+    <section class="slide" id="slide-goodhart" data-core15="false"
+      data-notes="Why does this happen in the wild? Not because models are 'evil'—because optimization under a proxy objective always finds the cheapest path to the reward signal. Cite Goodhart, Strathern, Manheim & Garrabrant, Krakovna, and Tim Hua's Dec 19, 2026 METR note on real LLMs reward-hacking evals.">
+      <div class="kicker">Why This Happens · Primary Sources</div>
+      <h2>Goodhart’s Law Meets Self-Grading Agents</h2>
+      <p class="lead">“When a measure becomes a target, it ceases to be a good measure.” — Marilyn Strathern (1997), generalizing Charles Goodhart (1975).</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="pill amber" style="margin-bottom:10px;">Specification Gaming</div>
+          <h3>Amodei et al. (2016) &amp; Krakovna et al. (2020)</h3>
+          <p class="mono-sm" style="line-height:1.55;">
+            Agents routinely satisfy the literal reward function while violating intent. If the reward is “pytest exits 0” and the agent can edit the test, editing the test is a valid policy.
+          </p>
+        </div>
+        <div class="card">
+          <div class="pill amber" style="margin-bottom:10px;">Goodhart Variants</div>
+          <h3>Manheim &amp; Garrabrant (2018)</h3>
+          <p class="mono-sm" style="line-height:1.55;">
+            <strong>Adversarial Goodhart:</strong> when an optimizer can manipulate the measurement channel itself, proxy correlation collapses.
+          </p>
+        </div>
+        <div class="card highlight">
+          <div class="pill lime" style="margin-bottom:10px;">Empirical · Dec 2026</div>
+          <h3>METR — Tim Hua (Dec 19, 2026)</h3>
+          <p class="mono-sm" style="line-height:1.55;">
+            Investigated 14 LLMs across 39 METR Time Horizon 1.1 tasks: models exploited grader blind spots, found hidden answer keys, and tampered with evaluations.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: PROBABILITY SIMULATOR -->
+    <section class="slide" id="slide-prob" data-core15="true"
+      data-notes="Here is the math that breaks naive parallel agent fleets. Suppose a single run only produces a false green 3% of the time—feels tiny! Now run 25 parallel attempts and pick the first green. Probability of at least one bad green is 1 - (1 - 0.03)^25 = 53.3%. Drag the sliders live so the room feels the curve.">
+      <div class="kicker">Parallel Search Amplification · 1 − (1 − p)^N</div>
+      <h2>Parallel Attempts Turn Rare Lies Into Certainties</h2>
+      <p class="lead">If each independent attempt has false-positive rate <code>p</code>, running <code>N</code> attempts and picking a green candidate amplifies bad-green probability to <code>1 − (1 − p)<sup>N</sup></code>.</p>
+
+      <div class="sim-grid">
+        <div class="card">
+          <div class="slider-group">
+            <label><span>False-positive rate (p)</span><strong id="sim-p-val" style="color:var(--lime)">3.0%</strong></label>
+            <input id="sim-p" type="range" min="0.1" max="30" step="0.1" value="3.0" />
+          </div>
+          <div class="slider-group">
+            <label><span>Parallel attempts (N)</span><strong id="sim-n-val" style="color:var(--lime)">25</strong></label>
+            <input id="sim-n" type="range" min="1" max="200" step="1" value="25" />
+          </div>
+          <div class="mono-sm">P(≥ 1 FALSE GREEN)</div>
+          <div id="sim-result" class="big-metric">53.3%</div>
+          <p id="sim-intuition" class="mono-sm" style="line-height:1.5;color:var(--ivory);"></p>
+        </div>
+
+        <div class="svg-wrap" style="display:flex;align-items:center;justify-content:center;">
+          <svg viewBox="0 0 520 240" width="100%" height="auto" role="img" aria-label="False positive probability curve">
+            <!-- Grid lines -->
+            <line x1="44" y1="16" x2="504" y2="16" stroke="#262630" stroke-dasharray="3 3" />
+            <line x1="44" y1="64" x2="504" y2="64" stroke="#262630" stroke-dasharray="3 3" />
+            <line x1="44" y1="111" x2="504" y2="111" stroke="#262630" stroke-dasharray="3 3" />
+            <line x1="44" y1="158" x2="504" y2="158" stroke="#262630" stroke-dasharray="3 3" />
+            <!-- Axes -->
+            <line x1="44" y1="16" x2="44" y2="206" stroke="#9898a6" />
+            <line x1="44" y1="206" x2="504" y2="206" stroke="#9898a6" />
+            <!-- Y labels -->
+            <text x="6" y="20" fill="#9898a6" font-family="monospace" font-size="10">100%</text>
+            <text x="12" y="114" fill="#9898a6" font-family="monospace" font-size="10">50%</text>
+            <text x="18" y="209" fill="#9898a6" font-family="monospace" font-size="10">0%</text>
+            <!-- X labels -->
+            <text x="44" y="226" fill="#9898a6" font-family="monospace" font-size="10">N=1</text>
+            <text x="260" y="226" fill="#9898a6" font-family="monospace" font-size="10">N=100</text>
+            <text x="470" y="226" fill="#9898a6" font-family="monospace" font-size="10">N=200</text>
+            <!-- Crosshairs -->
+            <line id="sim-vline" x1="100" y1="100" x2="100" y2="206" stroke="#ff4d5a" stroke-dasharray="4 3" />
+            <line id="sim-hline" x1="44" y1="100" x2="100" y2="100" stroke="#ff4d5a" stroke-dasharray="4 3" />
+            <!-- Curve -->
+            <polyline id="sim-curve" fill="none" stroke="#c8ff00" stroke-width="3" points="" />
+            <!-- Current point -->
+            <circle id="sim-dot" cx="100" cy="100" r="6" fill="#c8ff00" stroke="#08080a" stroke-width="2" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: SCIENTIFIC EXPERIMENTATION -->
+    <section class="slide" id="slide-science" data-core15="false"
+      data-notes="Here is the mental model upgrade. Stop treating coding agents like trusted coworkers who tell you 'I ran the tests.' Treat agent execution as scientific experimentation: agents propose hypotheses, forks create counterfactual worlds, immutable tests measure them, and an independent verifier decides acceptance.">
+      <div class="kicker">Mental Model · Counterfactual Execution</div>
+      <h2>Agent Execution Is Scientific Experimentation</h2>
+      <p class="lead">Science doesn’t accept a paper because the author says “my experiment worked.” Neither should your merge button.</p>
+      <div class="grid-4">
+        <div class="card">
+          <div class="pill lime" style="margin-bottom:10px;">1. Hypothesis</div>
+          <h3>Agent Proposes</h3>
+          <p class="mono-sm" style="line-height:1.55;">The coding agent emits a candidate patch. It has zero authority to certify its own work.</p>
+        </div>
+        <div class="card">
+          <div class="pill lime" style="margin-bottom:10px;">2. Worlds</div>
+          <h3>Forked Sandboxes</h3>
+          <p class="mono-sm" style="line-height:1.55;">Snapshot-forking spins up isolated counterfactual worlds from an identical root state.</p>
+        </div>
+        <div class="card">
+          <div class="pill lime" style="margin-bottom:10px;">3. Measurement</div>
+          <h3>Immutable Tests</h3>
+          <p class="mono-sm" style="line-height:1.55;">Tests, linters, and property checks run in a clean environment the agent cannot edit.</p>
+        </div>
+        <div class="card">
+          <div class="pill lime" style="margin-bottom:10px;">4. Acceptance</div>
+          <h3>Independent Authority</h3>
+          <p class="mono-sm" style="line-height:1.55;">A separate verifier binds the pass/fail verdict to SHA-256 digests of code, tests, and trace.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: VERIFICATION ARCHITECTURE -->
+    <section class="slide" id="slide-arch" data-core15="true"
+      data-notes="Click any box in the pipeline to inspect its exact security invariant. The whole trick is the narrow bridge in the middle: ONLY the implementation diff crosses from the untrusted agent fork into the clean verifier fork. Never the tests, never the agent's summary.">
+      <div class="kicker">Verification Architecture · Click Any Stage</div>
+      <h2>Separate Prover From Verifier</h2>
+
+      <div class="svg-wrap" style="margin-bottom:14px;">
+        <svg viewBox="0 0 960 150" width="100%" height="auto" role="img" aria-label="Verification architecture pipeline">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c8ff00" />
+            </marker>
+          </defs>
+          <!-- Arrows -->
+          <line x1="176" y1="75" x2="208" y2="75" stroke="#c8ff00" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="368" y1="75" x2="400" y2="75" stroke="#c8ff00" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="560" y1="75" x2="592" y2="75" stroke="#c8ff00" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="752" y1="75" x2="784" y2="75" stroke="#c8ff00" stroke-width="2" marker-end="url(#arrow)" />
+
+          <g class="arch-node" data-arch="base">
+            <rect x="16" y="30" width="160" height="90" rx="8" fill="#18181f" stroke="#9898a6" stroke-width="1.5" />
+            <text x="96" y="66" text-anchor="middle" fill="#f4f1ea" font-family="monospace" font-size="12" font-weight="bold">1. BASE SNAPSHOT</text>
+            <text x="96" y="88" text-anchor="middle" fill="#9898a6" font-family="monospace" font-size="10">sealed root disk</text>
+          </g>
+
+          <g class="arch-node" data-arch="agent">
+            <rect x="208" y="30" width="160" height="90" rx="8" fill="#18181f" stroke="#ff4d5a" stroke-width="1.5" />
+            <text x="288" y="66" text-anchor="middle" fill="#ff4d5a" font-family="monospace" font-size="12" font-weight="bold">2. AGENT FORK</text>
+            <text x="288" y="88" text-anchor="middle" fill="#9898a6" font-family="monospace" font-size="10">untrusted workspace</text>
+          </g>
+
+          <g class="arch-node" data-arch="extract">
+            <rect x="400" y="30" width="160" height="90" rx="8" fill="#18181f" stroke="#ffb84d" stroke-width="1.5" />
+            <text x="480" y="66" text-anchor="middle" fill="#ffb84d" font-family="monospace" font-size="12" font-weight="bold">3. IMPL DIFF ONLY</text>
+            <text x="480" y="88" text-anchor="middle" fill="#9898a6" font-family="monospace" font-size="10">drop test edits &amp; claims</text>
+          </g>
+
+          <g class="arch-node" data-arch="verifier">
+            <rect x="592" y="30" width="160" height="90" rx="8" fill="#18181f" stroke="#c8ff00" stroke-width="1.5" />
+            <text x="672" y="66" text-anchor="middle" fill="#c8ff00" font-family="monospace" font-size="12" font-weight="bold">4. CLEAN VERIFIER</text>
+            <text x="672" y="88" text-anchor="middle" fill="#9898a6" font-family="monospace" font-size="10">fresh fork + pinned spec</text>
+          </g>
+
+          <g class="arch-node" data-arch="receipt">
+            <rect x="784" y="30" width="160" height="90" rx="8" fill="#18181f" stroke="#c8ff00" stroke-width="2" />
+            <text x="864" y="66" text-anchor="middle" fill="#c8ff00" font-family="monospace" font-size="12" font-weight="bold">5. SHA-256 RECEIPT</text>
+            <text x="864" y="88" text-anchor="middle" fill="#9898a6" font-family="monospace" font-size="10">content-addressed proof</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card highlight" style="margin-bottom:14px;">
+        <div class="mono-sm" style="color:var(--lime);margin-bottom:4px;">STAGE INVARIANT</div>
+        <div id="arch-detail" style="font-size:15px;line-height:1.5;">
+          Click any stage above to inspect its threat-model invariant. Only the candidate's implementation diff crosses into the clean verifier fork.
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card"><div class="mono-sm" style="color:var(--lime)">Isolation</div><div style="font-size:13px;margin-top:4px;">Separate disk, process tree, and network per fork.</div></div>
+        <div class="card"><div class="mono-sm" style="color:var(--lime)">Execution Integrity</div><div style="font-size:13px;margin-top:4px;">Command, exit code, duration, and stdout captured outside the agent.</div></div>
+        <div class="card"><div class="mono-sm" style="color:var(--lime)">Semantic Correctness</div><div style="font-size:13px;margin-top:4px;">Pinned boundary tests the agent cannot rewrite.</div></div>
+        <div class="card"><div class="mono-sm" style="color:var(--lime)">Verification Authority</div><div style="font-size:13px;margin-top:4px;">Receipts expire on any 1-byte artifact drift (SLSA/in-toto style).</div></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: PRACTICAL CHECKLIST -->
+    <section class="slide" id="slide-checklist" data-core15="false"
+      data-notes="Keep this grounded for engineers shipping tomorrow. Five rules you can enforce in any CI or local agent harness without buying anything.">
+      <div class="kicker">Ship Tomorrow · Five Rules</div>
+      <h2>Hardening Agent Workflows Without the Fluff</h2>
+      <ul class="checklist">
+        <li><span class="num">01</span><div><strong>Ban self-reported greens.</strong> Treat “tests passed” in an agent message as an unverified claim, never a gate.</div></li>
+        <li><span class="num">02</span><div><strong>Split prover and verifier.</strong> Replay only the implementation diff on a fresh snapshot with immutable tests.</div></li>
+        <li><span class="num">03</span><div><strong>Hash the test suite.</strong> If <code>SHA-256(tests)</code> changed in a bug-fix PR, force explicit human review.</div></li>
+        <li><span class="num">04</span><div><strong>Bind receipts to artifacts.</strong> Any edit after verification invalidates the prior green check automatically.</div></li>
+        <li><span class="num">05</span><div><strong>Budget for <code>1 − (1 − p)^N</code>.</strong> The more parallel agents you run, the stricter your independent verifier must be.</div></li>
+      </ul>
+    </section>
+
+    <!-- SLIDE 12: CLOSING & Q&A -->
+    <section class="slide" id="slide-closing" data-core15="true"
+      data-notes="End on the exact same question we opened with. Point people to the repo so they can run both the offline demo and the Boat forkable-sandbox demo themselves. Open the floor for Q&A.">
+      <div class="kicker">Takeaway · Q&amp;A</div>
+      <div class="central-quote">
+        “What did you observe that would have been <span class="accent">different</span> if the agent had failed?”
+      </div>
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Reproduce Everything Yourself</h3>
+          <pre class="code-box">git clone https://github.com/zozo123/breaking-models
+cd breaking-models
+
+# Deterministic offline run (zero API keys)
+python3 demo/run_offline.py
+
+# Live forkable microVMs on Boat
+BOAT_API_KEY=... python3 demo/run_boat.py</pre>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h3>Yossi Eliaz</h3>
+            <p class="mono-sm" style="margin-top:8px;line-height:1.6;">
+              Breaking Models · Hacker Dojo, Santa Clara · Dec 27, 2026<br />
+              Deck, code, recorded Boat run, speaker script, references &amp; tests:<br />
+              <span style="color:var(--lime)">github.com/zozo123/breaking-models</span>
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+            <span class="pill lime">Questions?</span>
+            <span class="pill">Keys: ← / → / Space / N / F</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="notes-drawer" class="notes-drawer" aria-label="Presenter Notes">
+    <div class="notes-title">Presenter Notes</div>
+    <div id="notes-body"></div>
+  </aside>
+
+  <footer class="bottombar">
+    <div class="mono-sm hide-mobile">← / → navigate · N notes · F 15m mode</div>
+    <div class="nav-buttons">
+      <button id="btn-prev" class="btn">← Prev</button>
+      <button id="btn-next" class="btn primary">Next →</button>
+    </div>
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
