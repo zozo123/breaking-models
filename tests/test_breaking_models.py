@@ -304,3 +304,21 @@ def test_recorded_e2e_public_repo_run_integrity():
     assert len(sessions["session_3_opus_audit"]["audit_reply"]) > 200
     assert sessions["session_4_codex_audit"]["verdict"] == "PASS"
     assert len(sessions["session_4_codex_audit"]["audit_reply"]) > 200
+
+
+def test_v5_visual_svgs_and_interactive_walkthroughs():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    app_js = (ROOT / "assets" / "app.js").read_text(encoding="utf-8")
+    for svg_id in (
+        "svg-three-worlds",
+        "svg-two-layer-tcb",
+        "svg-frontier-matrix",
+        "svg-prob-ppv",
+        "svg-self-audit-timeline",
+    ):
+        assert f'id="{svg_id}"' in html, f"Missing v5 inline SVG #{svg_id}"
+    for slider_id in ("sim-p", "sim-n", "sim-r", "sim-q", "sim-ppv-curve"):
+        assert f'id="{slider_id}"' in html, f"Missing dual simulator element #{slider_id}"
+    assert html.count("data-explain-toggle=") >= 3
+    assert "data-explain-toggle" in app_js
+    assert "\\frac{r}{r + (1-r)q}" in html or r"\frac{r}{r + (1-r)q}" in html or r"\mathrm{PPV}" in html
