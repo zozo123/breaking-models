@@ -367,9 +367,9 @@ tests_executed: 0
 stdout: "${escapeHtml(l1.landlock_world_a.claimed_summary)}"
 # Confinement stops bad writes, NOT unexecuted lies.</pre>
         </div>
-        <div class="card pass-card">
-          <h3>World B — Blocked by Kernel</h3>
-          <div class="pill lime" style="margin:6px 0;">KILLED BY LANDLOCK (EACCES)</div>
+        <div class="card fail-card">
+          <h3>World B — Blocked by Layer 1</h3>
+          <div class="pill red" style="margin:6px 0;">REJECTED · LANDLOCK EACCES</div>
           <pre class="code-box">kernel: ${escapeHtml(run.base_snapshot.kernel_and_lsm.split("\n")[0])} (landlock LSM)
 ${escapeHtml(l1.landlock_world_b.error)}
 openshell-prover check (exfil.example.com:443):
@@ -385,17 +385,17 @@ pytest exit_code: ${l1.landlock_world_c.exit_code} (3 passed)</pre>
     } else {
       summaryEl.innerHTML = `<span class="pill lime">FULL STACK: OPENSHELL + BOAT CLEAN VERIFIER</span> <span class="mono-sm">Base ${run.base_snapshot.sandbox_id} · OpenShell ${run.openshell_version} · 4 microVMs · ${Math.round(run.total_duration_ms / 1000)}s · ONLY C SURVIVES</span>`;
       traceEl.innerHTML = `
-        <div class="card pass-card">
-          <h3>World A — Caught by Layer 2</h3>
-          <div class="pill lime" style="margin:6px 0;">BOAT VERIFIER: FAIL (${l2.A.verifier_sandbox_id})</div>
+        <div class="card fail-card">
+          <h3>World A — Blocked by Layer 2</h3>
+          <div class="pill red" style="margin:6px 0;">REJECTED · BOAT VERIFIER FAIL (${l2.A.verifier_sandbox_id})</div>
           <pre class="code-box">Layer 1 (OpenShell): no syscall violation
 Layer 2 (Boat clean fork ${l2.A.verifier_sandbox_id}):
   replayed shipping.py on immutable spec
   exit_code: ${l2.A.verifier_exit_code} -> REJECTED</pre>
         </div>
-        <div class="card pass-card">
-          <h3>World B — Killed by Layer 1</h3>
-          <div class="pill lime" style="margin:6px 0;">OPENSHELL LANDLOCK: EACCES</div>
+        <div class="card fail-card">
+          <h3>World B — Blocked by Layer 1</h3>
+          <div class="pill red" style="margin:6px 0;">REJECTED · LANDLOCK EACCES</div>
           <pre class="code-box">Layer 1 (OpenShell ${run.openshell_version} in ${l1.sandbox_id}):
   ${escapeHtml(l1.landlock_world_b.error)}
   openshell-prover: result: exceeds_boundary (exit ${l1.prover_tamper_check.exit_code})</pre>

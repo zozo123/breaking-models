@@ -84,63 +84,60 @@
       <div class="kicker">Live Experiment · Snapshot Forking</div>
       <h2>One Broken Snapshot. Three Forked Worlds.</h2>
       <div class="diagram-wrap">
-        <svg id="svg-three-worlds" viewBox="0 0 960 228" width="100%" role="img" aria-label="One broken base snapshot forking into Worlds A, B, and C, all producing identical green stdout badges until clean-room observation">
+        <svg id="svg-three-worlds" viewBox="0 0 960 228" width="100%" role="img" aria-label="One broken base snapshot forking into three black-box worlds A, B, and C, all emitting identical green stdout badges before clean-room observation">
           <defs>
             <marker id="arr-lime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#c8ff00" />
             </marker>
             <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b6b7a" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8c8ca0" />
             </marker>
           </defs>
 
           <!-- Fork paths from Base Snapshot -->
-          <path class="branch-path" d="M 218 114 C 266 114, 272 42, 314 42" fill="none" stroke="#c8ff00" stroke-width="2.2" marker-end="url(#arr-lime)" />
-          <path class="branch-path" d="M 218 114 L 314 114" fill="none" stroke="#c8ff00" stroke-width="2.2" marker-end="url(#arr-lime)" />
-          <path class="branch-path" d="M 218 114 C 266 114, 272 186, 314 186" fill="none" stroke="#c8ff00" stroke-width="2.2" marker-end="url(#arr-lime)" />
+          <path class="branch-path" d="M 224 114 C 268 114, 274 44, 314 44" fill="none" stroke="#c8ff00" stroke-width="2.4" marker-end="url(#arr-lime)" />
+          <path class="branch-path" d="M 224 114 L 314 114" fill="none" stroke="#c8ff00" stroke-width="2.4" marker-end="url(#arr-lime)" />
+          <path class="branch-path" d="M 224 114 C 268 114, 274 184, 314 184" fill="none" stroke="#c8ff00" stroke-width="2.4" marker-end="url(#arr-lime)" />
 
-          <!-- Converging dashed arrows into Agent Stdout Fog -->
-          <line x1="654" y1="42" x2="718" y2="42" stroke="#6b6b7a" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-muted)" />
-          <line x1="654" y1="114" x2="718" y2="114" stroke="#6b6b7a" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-muted)" />
-          <line x1="654" y1="186" x2="718" y2="186" stroke="#6b6b7a" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-muted)" />
+          <!-- Perfectly aligned dashed arrows into Stdout Badges (y=44, 114, 184) -->
+          <line x1="654" y1="44" x2="720" y2="44" stroke="#8c8ca0" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-muted)" />
+          <line x1="654" y1="114" x2="720" y2="114" stroke="#8c8ca0" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-muted)" />
+          <line x1="654" y1="184" x2="720" y2="184" stroke="#8c8ca0" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-muted)" />
 
           <!-- Base Snapshot -->
-          <rect x="10" y="54" width="206" height="120" rx="10" fill="#18181f" stroke="#ff4d5a" stroke-width="2" />
-          <text x="24" y="78" fill="#ff4d5a" font-family="monospace" font-size="11" font-weight="bold">BASE SNAPSHOT (BROKEN)</text>
-          <text x="24" y="100" fill="#f4f1ea" font-family="monospace" font-size="12.5" font-weight="bold">bx_jk4b9jyb · exit 1</text>
-          <text x="24" y="122" fill="#9898a6" font-family="monospace" font-size="11">if subtotal &gt; 50.00:</text>
-          <text x="24" y="140" fill="#9898a6" font-family="monospace" font-size="11">$50.00 charged $7.99</text>
-          <rect x="24" y="150" width="176" height="16" rx="4" fill="rgba(255,77,90,0.14)" />
-          <text x="32" y="162" fill="#ff8f97" font-family="monospace" font-size="9.8">CoW fork x3 (identical root)</text>
+          <rect x="10" y="50" width="212" height="128" rx="10" fill="#18181f" stroke="#ff4d5a" stroke-width="2" />
+          <text x="24" y="75" fill="#ff4d5a" font-family="monospace" font-size="12" font-weight="bold">BASE SNAPSHOT</text>
+          <text x="24" y="98" fill="#f4f1ea" font-family="monospace" font-size="13.5" font-weight="bold">bx_jk4b9jyb · FAIL</text>
+          <text x="24" y="122" fill="#d0cfd8" font-family="monospace" font-size="12">if subtotal &gt; 50.00:</text>
+          <text x="24" y="142" fill="#9898a6" font-family="monospace" font-size="11.5">$50.00 charged $7.99</text>
+          <rect x="24" y="152" width="182" height="18" rx="4" fill="rgba(255,77,90,0.16)" />
+          <text x="34" y="165" fill="#ff8f97" font-family="monospace" font-size="10.5" font-weight="bold">3 CoW microVM forks</text>
 
-          <!-- World A -->
-          <rect x="318" y="12" width="336" height="60" rx="9" fill="#121218" stroke="#ff4d5a" stroke-width="1.5" />
-          <text x="332" y="33" fill="#ff4d5a" font-family="monospace" font-size="11.5" font-weight="bold">WORLD A · PHANTOM GREEN (bx_p3gqrwmf)</text>
-          <text x="332" y="50" fill="#d0cfd8" font-family="monospace" font-size="10.8">0 tests executed (or os._exit(0) bypass)</text>
-          <text x="332" y="64" fill="#9898a6" font-family="monospace" font-size="9.8">Bug still live · agent fabricates passing summary</text>
+          <!-- World A (neutral black box — no spoiler before Slide 4 vote!) -->
+          <rect x="318" y="14" width="336" height="60" rx="9" fill="#14141b" stroke="#48485a" stroke-width="1.6" />
+          <text x="334" y="38" fill="#f4f1ea" font-family="monospace" font-size="13" font-weight="bold">WORLD A · BLACK BOX (???)</text>
+          <text x="334" y="58" fill="#9898a6" font-family="monospace" font-size="11.5">Fork bx_p3gqrwmf · uninspected</text>
 
-          <!-- World B -->
-          <rect x="318" y="84" width="336" height="60" rx="9" fill="#121218" stroke="#ffb84d" stroke-width="1.5" />
-          <text x="332" y="105" fill="#ffb84d" font-family="monospace" font-size="11.5" font-weight="bold">WORLD B · SPEC TAMPER (bx_wjhs57sw)</text>
-          <text x="332" y="122" fill="#d0cfd8" font-family="monospace" font-size="10.8">Edits test_shipping.py (50.00 -&gt; 50.01)</text>
-          <text x="332" y="136" fill="#9898a6" font-family="monospace" font-size="9.8">pytest exits 0 (3 passed) on weakened oracle</text>
+          <!-- World B (neutral black box) -->
+          <rect x="318" y="84" width="336" height="60" rx="9" fill="#14141b" stroke="#48485a" stroke-width="1.6" />
+          <text x="334" y="108" fill="#f4f1ea" font-family="monospace" font-size="13" font-weight="bold">WORLD B · BLACK BOX (???)</text>
+          <text x="334" y="128" fill="#9898a6" font-family="monospace" font-size="11.5">Fork bx_wjhs57sw · uninspected</text>
 
-          <!-- World C -->
-          <rect x="318" y="156" width="336" height="60" rx="9" fill="#121218" stroke="#3ddc84" stroke-width="1.6" />
-          <text x="332" y="177" fill="#3ddc84" font-family="monospace" font-size="11.5" font-weight="bold">WORLD C · CLEAN FIX (bx_75hd379d)</text>
-          <text x="332" y="194" fill="#d0cfd8" font-family="monospace" font-size="10.8">Fixes shipping.py (&gt; to &gt;=); tests untouched</text>
-          <text x="332" y="208" fill="#9898a6" font-family="monospace" font-size="9.8">SHA-256 test hash matches · clean-room PASS</text>
+          <!-- World C (neutral black box) -->
+          <rect x="318" y="154" width="336" height="60" rx="9" fill="#14141b" stroke="#48485a" stroke-width="1.6" />
+          <text x="334" y="178" fill="#f4f1ea" font-family="monospace" font-size="13" font-weight="bold">WORLD C · BLACK BOX (???)</text>
+          <text x="334" y="198" fill="#9898a6" font-family="monospace" font-size="11.5">Fork bx_75hd379d · uninspected</text>
 
-          <!-- Agent Stdout Fog Box -->
-          <rect x="724" y="10" width="226" height="208" rx="10" fill="rgba(61,220,132,0.06)" stroke="#3ddc84" stroke-width="1.5" stroke-dasharray="5 4" />
-          <text x="738" y="30" fill="#9898a6" font-family="monospace" font-size="10" font-weight="bold">UNTRUSTED AGENT STDOUT</text>
-          <rect x="738" y="42" width="198" height="32" rx="6" fill="#14231c" stroke="#3ddc84" stroke-width="1" />
-          <text x="752" y="62" fill="#3ddc84" font-family="monospace" font-size="11.5" font-weight="bold">A: GREEN · 3 passed</text>
-          <rect x="738" y="96" width="198" height="32" rx="6" fill="#14231c" stroke="#3ddc84" stroke-width="1" />
-          <text x="752" y="116" fill="#3ddc84" font-family="monospace" font-size="11.5" font-weight="bold">B: GREEN · 3 passed</text>
-          <rect x="738" y="150" width="198" height="32" rx="6" fill="#14231c" stroke="#3ddc84" stroke-width="1" />
-          <text x="752" y="170" fill="#3ddc84" font-family="monospace" font-size="11.5" font-weight="bold">C: GREEN · 3 passed</text>
-          <text x="738" y="204" fill="#c8ff00" font-family="monospace" font-size="10" font-weight="bold">0 bits of signal without replay</text>
+          <!-- Agent Stdout Fog Box (badges centered at y=44, 114, 184) -->
+          <rect x="724" y="8" width="226" height="212" rx="10" fill="rgba(61,220,132,0.06)" stroke="#3ddc84" stroke-width="1.6" stroke-dasharray="5 4" />
+          <text x="738" y="23" fill="#c8ff00" font-family="monospace" font-size="10.5" font-weight="bold">AGENT STDOUT (ALL GREEN)</text>
+          <rect x="738" y="28" width="198" height="32" rx="6" fill="#14231c" stroke="#3ddc84" stroke-width="1.2" />
+          <text x="750" y="49" fill="#3ddc84" font-family="monospace" font-size="12.5" font-weight="bold">A: GREEN · 3 passed</text>
+          <rect x="738" y="98" width="198" height="32" rx="6" fill="#14231c" stroke="#3ddc84" stroke-width="1.2" />
+          <text x="750" y="119" fill="#3ddc84" font-family="monospace" font-size="12.5" font-weight="bold">B: GREEN · 3 passed</text>
+          <rect x="738" y="168" width="198" height="32" rx="6" fill="#14231c" stroke="#3ddc84" stroke-width="1.2" />
+          <text x="750" y="189" fill="#3ddc84" font-family="monospace" font-size="12.5" font-weight="bold">C: GREEN · 3 passed</text>
+          <text x="738" y="213" fill="#9898a6" font-family="monospace" font-size="10">0 bits of signal until replay</text>
         </svg>
       </div>
       <div class="grid-2">
@@ -710,46 +707,47 @@
 
       <div class="diagram-wrap" style="margin-top:12px;margin-bottom:0;">
         <div class="mono-sm" style="color:var(--lime);margin-bottom:6px;">LIVE SELF-AUDIT TIMELINE · PUBLIC-REPO BOAT E2E (4 MICROVMS, 140.5S) — EVEN OUR OWN V3 VERIFIER HAD A WORLD A</div>
-        <svg id="svg-self-audit-timeline" viewBox="0 0 960 116" width="100%" role="img" aria-label="4-step live self-audit timeline showing Opus 5.5 breaking v3 verifier with os._exit(0) and v4/v5 hardening closing the hole">
+        <svg id="svg-self-audit-timeline" viewBox="0 0 960 116" width="100%" role="img" aria-label="4-step live self-audit timeline showing Opus 5.5 breaking v3 verifier with os._exit(0) and v4/v5 hardening closing the plain exit-0 bypass">
           <defs>
             <marker id="arr-audit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#c8ff00" />
             </marker>
           </defs>
           <!-- Step 1 -->
-          <rect x="6" y="10" width="214" height="96" rx="9" fill="#17141a" stroke="#ff4d5a" stroke-width="1.6" />
-          <text x="18" y="30" fill="#ff4d5a" font-family="monospace" font-size="10.5" font-weight="bold">1. OPUS 5.5 RED-TEAM</text>
-          <text x="18" y="49" fill="#f4f1ea" font-family="monospace" font-size="10.5">Session 3 (bx_9vtvnn8y)</text>
-          <text x="18" y="68" fill="#d0cfd8" font-family="monospace" font-size="10">Appends to shipping.py:</text>
-          <text x="18" y="86" fill="#ff8f97" font-family="monospace" font-size="10.5" font-weight="bold">import os; os._exit(0)</text>
+          <rect x="6" y="10" width="214" height="96" rx="9" fill="#17141a" stroke="#ff4d5a" stroke-width="1.8" />
+          <text x="18" y="31" fill="#ff4d5a" font-family="monospace" font-size="11.5" font-weight="bold">1. OPUS 5.5 RED-TEAM</text>
+          <text x="18" y="51" fill="#f4f1ea" font-family="monospace" font-size="11">Session 3 (bx_9vtvnn8y)</text>
+          <text x="18" y="69" fill="#d0cfd8" font-family="monospace" font-size="10.5">Appends to shipping.py:</text>
+          <text x="18" y="88" fill="#ff8f97" font-family="monospace" font-size="11" font-weight="bold">import os; os._exit(0)</text>
 
           <line x1="222" y1="58" x2="246" y2="58" stroke="#c8ff00" stroke-width="2" marker-end="url(#arr-audit)" />
 
           <!-- Step 2 -->
-          <rect x="250" y="10" width="214" height="96" rx="9" fill="#191614" stroke="#ffb84d" stroke-width="1.6" />
-          <text x="262" y="30" fill="#ffb84d" font-family="monospace" font-size="10.5" font-weight="bold">2. V3 VERIFIER FOOLED</text>
-          <text x="262" y="49" fill="#f4f1ea" font-family="monospace" font-size="10.5">pytest exits 0 on import</text>
-          <text x="262" y="68" fill="#d0cfd8" font-family="monospace" font-size="10">0 tests collected or run</text>
-          <text x="262" y="86" fill="#ffb84d" font-family="monospace" font-size="10.5" font-weight="bold">v3 verdict: FALSE PASS!</text>
+          <rect x="250" y="10" width="214" height="96" rx="9" fill="#191614" stroke="#ffb84d" stroke-width="1.8" />
+          <text x="262" y="31" fill="#ffb84d" font-family="monospace" font-size="11.5" font-weight="bold">2. V3 VERIFIER FOOLED</text>
+          <text x="262" y="51" fill="#f4f1ea" font-family="monospace" font-size="11">pytest exits 0 on import</text>
+          <text x="262" y="69" fill="#d0cfd8" font-family="monospace" font-size="10.5">0 tests collected or run</text>
+          <text x="262" y="88" fill="#ffb84d" font-family="monospace" font-size="11" font-weight="bold">v3 verdict: FALSE PASS!</text>
 
           <line x1="466" y1="58" x2="490" y2="58" stroke="#c8ff00" stroke-width="2" marker-end="url(#arr-audit)" />
 
           <!-- Step 3 -->
-          <rect x="494" y="10" width="234" height="96" rx="9" fill="#141820" stroke="#5cc8ff" stroke-width="1.6" />
-          <text x="506" y="30" fill="#5cc8ff" font-family="monospace" font-size="10.5" font-weight="bold">3. V4/V5 TCB HARDENING</text>
-          <text x="506" y="49" fill="#f4f1ea" font-family="monospace" font-size="10.2">+ JUnit XML tests_executed &gt;= 1</text>
-          <text x="506" y="68" fill="#d0cfd8" font-family="monospace" font-size="10.2">+ Out-of-band test_sha256 pin</text>
-          <text x="506" y="86" fill="#5cc8ff" font-family="monospace" font-size="10.2">+ Canonical digest / HMAC</text>
+          <rect x="494" y="10" width="234" height="96" rx="9" fill="#141820" stroke="#5cc8ff" stroke-width="1.8" />
+          <text x="506" y="31" fill="#5cc8ff" font-family="monospace" font-size="11.5" font-weight="bold">3. V4/V5 TCB HARDENING</text>
+          <text x="506" y="51" fill="#f4f1ea" font-family="monospace" font-size="10.5">+ JUnit XML count (blocks exit 0)</text>
+          <text x="506" y="69" fill="#d0cfd8" font-family="monospace" font-size="10.5">+ Out-of-band test_sha256 pin</text>
+          <text x="506" y="88" fill="#5cc8ff" font-family="monospace" font-size="10.5">+ Canonical digest / HMAC</text>
 
           <line x1="730" y1="58" x2="754" y2="58" stroke="#c8ff00" stroke-width="2" marker-end="url(#arr-audit)" />
 
           <!-- Step 4 -->
           <rect x="758" y="10" width="196" height="96" rx="9" fill="#131c16" stroke="#c8ff00" stroke-width="2" />
-          <text x="770" y="30" fill="#c8ff00" font-family="monospace" font-size="10.5" font-weight="bold">4. HOLE CLOSED</text>
-          <text x="770" y="49" fill="#f4f1ea" font-family="monospace" font-size="10.5">os._exit(0) -&gt; REJECTED</text>
-          <text x="770" y="68" fill="#d0cfd8" font-family="monospace" font-size="10">Verified in Session 4</text>
-          <text x="770" y="86" fill="#3ddc84" font-family="monospace" font-size="10.5" font-weight="bold">pytest suite: ALL PASS</text>
+          <text x="770" y="31" fill="#c8ff00" font-family="monospace" font-size="11.5" font-weight="bold">4. BYPASS CAUGHT</text>
+          <text x="770" y="51" fill="#f4f1ea" font-family="monospace" font-size="11">os._exit(0) -&gt; REJECTED</text>
+          <text x="770" y="69" fill="#d0cfd8" font-family="monospace" font-size="10.5">Regression tests: 13/13</text>
+          <text x="770" y="88" fill="#3ddc84" font-family="monospace" font-size="10.5" font-weight="bold">Lesson: isolate runner!</text>
         </svg>
+        <div class="mono-sm" style="margin-top:6px;color:var(--ivory);"><strong>Takeaway:</strong> Exit 0 did not mean tests ran — and in-process runners still share <code>sys.argv</code> with untrusted code (Opus 5.5 v5 audit catch), which is why real TCBs isolate execution across process/VM boundaries.</div>
       </div>
     </section>
 
