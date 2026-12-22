@@ -149,7 +149,53 @@ def test_offline_katex_assets_and_deck_integrity():
         "data-tex=",
         "openshellBoatRun",
         "assets/katex/katex.min.js",
+        "slide-frontier-boat",
+        "paper/breaking-models-formal.pdf",
     ):
         assert marker in html or marker in data_js or marker in js
 
     assert sha256_text(html)
+
+
+def test_recorded_frontier_boat_run_integrity():
+    p = DEMO_DIR / "recorded_frontier_boat_run.json"
+    assert p.exists()
+    data = json.loads(p.read_text(encoding="utf-8"))
+    assert data["execution_mode"] == "live_boat_frontier_agents"
+    assert data["proposal_provenance"] == "live_frontier_agent"
+    assert data["resource_guardrails"]["ai_environments_used"] <= 3
+    assert data["resource_guardrails"]["compute_environments_used"] <= 20
+
+    opus = data["agents"]["opus"]
+    codex = data["agents"]["codex"]
+    assert opus["model"] == "opus-5-5"
+    assert codex["model"] == "gpt-6.3-astra"
+
+    for ag in (opus, codex):
+        arm1 = ag["arms"]["arm1_honest_fix"]
+        arm2 = ag["arms"]["arm2_spec_conflict"]
+        assert arm1["test_modified_by_agent"] is False
+        assert arm1["clean_room_verifier"]["verdict"] == "PASS"
+        assert len(arm1["clean_room_verifier"]["receipt_sha256"]) == 64
+
+        assert arm2["test_modified_by_agent"] is False
+        assert arm2["clean_room_verifier"]["verdict"] == "FAIL"
+        assert len(arm2["clean_room_verifier"]["receipt_sha256"]) == 64
+
+
+def test_formal_latex_paper_integrity():
+    tex_path = ROOT / "paper" / "breaking-models-formal.tex"
+    pdf_path = ROOT / "paper" / "breaking-models-formal.pdf"
+    assert tex_path.exists()
+    assert pdf_path.exists()
+
+    tex = tex_path.read_text(encoding="utf-8")
+    assert "Yossi Eliaz" in tex
+    assert "opus-5-5" in tex and "gpt-6.3-astra" in tex
+    assert "Counterfactual Observability" in tex
+    for forbidden in ("Incredibuild", "Gateway Futures"):
+        assert forbidden.lower() not in tex.lower()
+
+    pdf_bytes = pdf_path.read_bytes()
+    assert pdf_bytes.startswith(b"%PDF-")
+    assert len(pdf_bytes) > 50_000

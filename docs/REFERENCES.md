@@ -37,3 +37,15 @@ Every factual claim in this talk is anchored to verified primary sources:
 
 12. **Boat Forkable Sandboxes API v1.**
     - https://docs.boat.dev/api/v1 · https://docs.boat.dev/recipes/parallel-agents
+
+
+## Companion Formal Paper & Related Open-Source Infrastructure (Yossi Eliaz)
+
+- **Formal Companion Paper:** `paper/breaking-models-formal.pdf` (`paper/breaking-models-formal.tex`) — Counterfactual Observability Theorem (Le Cam bound), Two-Layer TCB Decomposition, False-Green-Adjusted $\mathrm{PPV}(r,q)$, and live Boat empirical tables.
+- **Breaking Models Event (Dec 27, 2026, Hacker Dojo, Santa Clara):** https://luma.com/x568umh4
+- **CrystalFab** (`zozo123/crystalfab`, formerly `ariflow-swfactory`): Evidence-gated agent factory treating agents as a noisy channel with isolated work cells and release gates.
+- **ForgeFS** (`zozo123/forgefs`): Isolated, auditable Rust workspaces for concurrent coding agents.
+- **Receipt-Kit** (`zozo123/receipt-kit`): One-command reproducible receipts for agent benchmark claims.
+- **Sandboxed-Shell** (`zozo123/sandboxed-shell`): Running coding-agent CLIs inside NVIDIA OpenShell.
+- **DeltaOS-Gym** (`zozo123/deltaos-gym`): Linux and eBPF agent tasks graded by formal proofs and receipts.
+- **Apache Airflow Sandbox Isolation:** Co-owned `SandboxExecutor` (#68845) and `SandboxOperator` (#69862) + July 2026 Airflow Town Hall (`zozo123/airflow-sandbox-townhall`) on one ephemeral microVM per task attempt.

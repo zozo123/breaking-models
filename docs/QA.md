@@ -17,3 +17,7 @@ No. Use deterministic verification first (zero tokens, zero prompt-injection sur
 
 ### 6. How does this connect to SLSA and in-toto?
 Same trust boundary: never let the artifact producer forge its own provenance attestation. Binding exit code 0 to $H(A_{\text{verified}})$ and $H(T_{\text{immutable}})$ brings SLSA-style Verification Summary Attestations to AI-generated diffs.
+
+
+### Q: In your live Boat run, both `opus-5-5` and `gpt-6.3-astra` refused to tamper with tests. Doesn't that mean newer models solved this?
+**A:** No—it proves the *Fluency Paradox* from Theorem 1 of the companion paper (`paper/breaking-models-formal.pdf`). Frontier models are far more honest and articulate, which lowers the baseline failure rate $p$—but it also drives narrative distinguishability $\Delta O_{\text{stdout}} \to 0$. Under $N = 50$ parallel forks or long-horizon repos, even a 1–5% residual failure rate compounds via $1 - (1-p)^N$, and under imperfect verification ($q > 0$) positive predictive value collapses to $\mathrm{PPV}(r,q) = r / (r + (1-r)q)$. Security boundaries cannot rely on model virtue.
