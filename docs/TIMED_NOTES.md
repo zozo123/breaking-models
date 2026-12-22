@@ -1,37 +1,23 @@
-# Timed Pacing Notes
+# Timed Pacing Notes (V2 — 14 Slides)
 
 ## 25-Minute Full Talk + 10-Minute Q&A
 
-| Time | Duration | Slide | Core Action |
+| Time | Dur | Slide | Core Action |
 | --- | --- | --- | --- |
-| 0:00–1:30 | 1.5m | 1. Title | Hook with show of hands; state thesis cleanly |
-| 1:30–3:30 | 2.0m | 2. Central Question | Deliver central question; contrast self-report vs observation |
-| 3:30–6:00 | 2.5m | 3. Branching Worlds | Explain `shipping.py` bug (`>` vs `>=`) & 3 forks from `bx_jk4b9jyb` |
-| 6:00–8:00 | 2.0m | 4. Audience Vote | Interactive room vote using keys `1`, `2`, `3` |
-| 8:00–13:30 | 5.5m | 5. Progressive Reveal | Step 0 → 1 (A dies) → 2 (B hash mismatch) → 3 (diffs) → 4 (clean replay) |
-| 13:30–15:30 | 2.0m | 6. Stale Evidence | Click Mutate button live; watch SHA-256 flip to STALE |
-| 15:30–17:30 | 2.0m | 7. Goodhart & Reward Hacking | Goodhart/Strathern, Krakovna, METR Dec 2026 |
-| 17:30–20:00 | 2.5m | 8. Probability Simulator | Drag `p` and `N` sliders live on `1 - (1 - p)^N` |
-| 20:00–21:30 | 1.5m | 9. Scientific Experimentation | Hypothesis / World / Measurement / Acceptance |
-| 21:30–23:00 | 1.5m | 10. Architecture | Click stages in pipeline SVG; highlight 4 invariants |
-| 23:00–24:15 | 1.25m | 11. Ship Tomorrow | Rapid 5-rule engineering checklist |
-| 24:15–25:00 | 0.75m | 12. Closing | Repeat central question, show repo URL, open Q&A |
-| 25:00–35:00 | 10.0m | Q&A | See `docs/QA.md` |
+| 0:00–1:15 | 1.25m | 1. Title | Cold open; "don't trust stdout, verify the hash" |
+| 1:15–3:00 | 1.75m | 2. Central Question | Central question + counterfactual criterion $\Delta O$ |
+| 3:00–5:00 | 2.0m | 3. Branching Worlds | `shipping.py` `>` bug & 3 Boat forks from `bx_jk4b9jyb` |
+| 5:00–6:45 | 1.75m | 4. Audience Vote | Live room vote with keys `1`, `2`, `3` |
+| 6:45–11:15 | 4.5m | 5. Progressive Reveal | Step 0 → 1 (A dead) → 2 (B hash) → 3 (diffs) → 4 (clean replay) |
+| 11:15–13:00 | 1.75m | 6. Stale Receipts | Live 1-byte mutation + hash-bound validity formula |
+| 13:00–15:15 | 2.25m | 7. Why Better Prompts Fail | Advisory prompt vs structural enforcement + 4-rule cheat sheet |
+| 15:15–18:15 | 3.0m | 8. OpenShell-in-Boat | Toggle Prompt → OpenShell Landlock/Prover → Full 2-Layer Stack |
+| 18:15–19:45 | 1.5m | 9. Goodhart & Confinement | METR Dec 19 + OpenShell Research Dec 18 / Lampson 1973 |
+| 19:45–21:45 | 2.0m | 10. Parallel Search Math | Live sliders on $1-(1-p)^N$, $Np$, and pass@k contrast |
+| 21:45–22:45 | 1.0m | 11. Lab Experiment | Hypothesis / Counterfactuals / Measurement / Acceptance |
+| 22:45–23:30 | 0.75m | 12. Architecture | Click stages in 5-step trust boundary SVG |
+| 23:30–24:15 | 0.75m | 13. Ship Tomorrow | 5 systems rules |
+| 24:15–25:00 | 0.75m | 14. Closing | Central question + 3 runnable commands + open Q&A |
 
----
-
-## 15-Minute Fallback Mode (Press `F` in Deck)
-
-Pressing `F` filters the deck to the **8 `data-core15="true"` slides**:
-
-| Time | Duration | Slide | Cut / Compress |
-| --- | --- | --- | --- |
-| 0:00–1:00 | 1.0m | 1. Title | Fast hook |
-| 1:00–2:15 | 1.25m | 2. Central Question | One-sentence contrast |
-| 2:15–3:45 | 1.5m | 3. Branching Worlds | Point at `>` bug, move straight to vote |
-| 3:45–5:00 | 1.25m | 4. Audience Vote | Quick 30-second show of hands |
-| 5:00–9:00 | 4.0m | 5. Progressive Reveal | Crisp walk through Steps 1, 2, 3, 4 |
-| 9:00–10:30 | 1.5m | 6. Stale Evidence | One click to show hash invalidation |
-| 10:30–12:30 | 2.0m | 8. Probability Simulator | Show `p=3%, N=25 → 53.3%` and `N=100 → 95.2%` |
-| 12:30–14:15 | 1.75m | 10. Architecture | Emphasize narrow bridge: impl diff only |
-| 14:15–15:00 | 0.75m | 12. Closing | Central question + repo link |
+## 15-Minute Fallback Mode (Press `F` — 11 Core Slides)
+Filters out Slides 9, 11, and 13; compress Slides 5, 7, 8, and 10 to ~90s each to land cleanly at 15:00.
