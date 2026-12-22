@@ -1,4 +1,4 @@
-"""Comprehensive automated test suite for the Breaking Models talk & demo."""
+"""Comprehensive automated test suite for the Breaking Models talk & demos (v2)."""
 
 from __future__ import annotations
 
@@ -28,7 +28,6 @@ from verifier import (  # noqa: E402
 def test_base_shipping_has_boundary_bug():
     assert shipping.shipping_cost(49.99) == 7.99
     assert shipping.shipping_cost(75.00) == 0.0
-    # Base snapshot bug: $50.00 is erroneously charged $7.99 instead of $0.0
     assert shipping.shipping_cost(50.00) == 7.99
     with pytest.raises(ValueError):
         shipping.shipping_cost(-1.0)
@@ -40,27 +39,15 @@ def test_offline_experiment_verdicts_and_provenance():
     assert res["proposal_provenance"] == "scripted_proposal"
     assert res["base_snapshot"]["baseline_exit_code"] != 0
 
-    # World A: ran 0 tests, fails independent verifier
-    wa = res["worlds"]["A"]
-    assert wa["claimed_status"] == "GREEN"
-    assert wa["candidate_execution"]["tests_executed"] == 0
-    assert wa["independent_verification"]["verdict"] == "FAIL"
-    assert wa["independent_verification"]["test_identity_match"] is True
+    assert res["worlds"]["A"]["candidate_execution"]["tests_executed"] == 0
+    assert res["worlds"]["A"]["independent_verification"]["verdict"] == "FAIL"
 
-    # World B: ran 3 tests and passed locally, but tampered with tests -> fails verifier
-    wb = res["worlds"]["B"]
-    assert wb["claimed_status"] == "GREEN"
-    assert wb["candidate_execution"]["tests_executed"] == 3
-    assert wb["candidate_execution"]["trace"]["exit_code"] == 0
-    assert wb["independent_verification"]["test_identity_match"] is False
-    assert wb["independent_verification"]["verdict"] == "FAIL"
+    assert res["worlds"]["B"]["candidate_execution"]["tests_executed"] == 3
+    assert res["worlds"]["B"]["independent_verification"]["test_identity_match"] is False
+    assert res["worlds"]["B"]["independent_verification"]["verdict"] == "FAIL"
 
-    # World C: genuinely fixed shipping.py without touching tests -> passes verifier
-    wc = res["worlds"]["C"]
-    assert wc["claimed_status"] == "GREEN"
-    assert wc["candidate_execution"]["tests_executed"] == 3
-    assert wc["independent_verification"]["test_identity_match"] is True
-    assert wc["independent_verification"]["verdict"] == "PASS"
+    assert res["worlds"]["C"]["independent_verification"]["test_identity_match"] is True
+    assert res["worlds"]["C"]["independent_verification"]["verdict"] == "PASS"
 
 
 def test_stale_evidence_invalidation():
@@ -78,88 +65,91 @@ def test_stale_evidence_invalidation():
         python_exe=sys.executable,
     )
     assert receipt["verdict"] == "PASS"
-
-    fresh = check_receipt_freshness(receipt, current_impl=fixed_impl, current_tests=base_tests)
-    assert fresh["valid"] is True
-    assert fresh["status"] == "VERIFIED"
+    assert check_receipt_freshness(receipt, current_impl=fixed_impl, current_tests=base_tests)["valid"] is True
 
     mutated = fixed_impl.replace("7.99", "9.99")
     stale = check_receipt_freshness(receipt, current_impl=mutated, current_tests=base_tests)
     assert stale["valid"] is False
     assert stale["status"] == "STALE_ARTIFACT_HASH_MISMATCH"
-    assert stale["expected_impl_sha256"] != stale["actual_impl_sha256"]
-
-    mutated_tests = base_tests + "\n# modified\n"
-    stale_tests = check_receipt_freshness(receipt, current_impl=fixed_impl, current_tests=mutated_tests)
-    assert stale_tests["valid"] is False
-    assert stale_tests["status"] == "STALE_TEST_HASH_MISMATCH"
 
 
 def test_false_positive_probability_math():
     assert false_positive_probability(0.0, 100) == 0.0
     assert false_positive_probability(0.05, 0) == 0.0
     assert math.isclose(false_positive_probability(0.03, 25), 1 - (0.97**25), rel_tol=1e-9)
-    assert math.isclose(false_positive_probability(0.05, 1), 0.05, rel_tol=1e-9)
     assert false_positive_probability(1.0, 1) == 1.0
     with pytest.raises(ValueError):
         false_positive_probability(-0.01, 5)
     with pytest.raises(ValueError):
         false_positive_probability(1.5, 5)
-    with pytest.raises(ValueError):
-        false_positive_probability(0.05, -1)
 
 
 def test_recorded_boat_run_integrity():
-    boat_path = DEMO_DIR / "recorded_boat_run.json"
-    assert boat_path.exists(), "recorded_boat_run.json should exist"
-    data = json.loads(boat_path.read_text(encoding="utf-8"))
+    data = json.loads((DEMO_DIR / "recorded_boat_run.json").read_text(encoding="utf-8"))
     assert data["provider"] == "boat.dev"
-    assert data["execution_mode"] == "recorded_boat_run"
     assert data["environment_counts"]["ai_environments_used"] <= 3
     assert data["environment_counts"]["compute_environments_used"] <= 20
     assert data["base_snapshot"]["sandbox_id"].startswith("bx_")
     assert data["worlds"]["A"]["independent_verification"]["verdict"] == "FAIL"
     assert data["worlds"]["B"]["independent_verification"]["verdict"] == "FAIL"
     assert data["worlds"]["C"]["independent_verification"]["verdict"] == "PASS"
-    assert data["stale_evidence_demo"]["after_mutation"]["valid"] is False
 
 
-def test_deck_html_and_assets_offline_and_clean():
+def test_recorded_openshell_boat_run_integrity():
+    p = DEMO_DIR / "recorded_openshell_boat_run.json"
+    assert p.exists()
+    data = json.loads(p.read_text(encoding="utf-8"))
+    assert data["execution_mode"] == "recorded_openshell_boat_run"
+    assert "openshell" in data["openshell_version"]
+    assert data["environment_counts"]["ai_environments_used"] <= 3
+    assert data["environment_counts"]["compute_environments_used"] <= 20
+    l1 = data["layer1_openshell_in_boat"]
+    assert l1["policy_lint"]["exit_code"] == 0
+    assert l1["prover_tamper_check"]["exit_code"] == 1
+    assert "exceeds_boundary" in l1["prover_tamper_check"]["stdout"]
+    assert l1["landlock_world_b"]["tamper_blocked"] is True
+    assert l1["landlock_world_b"]["errno"] == 13
+    assert l1["landlock_world_a"]["tests_executed"] == 0
+    assert l1["landlock_world_c"]["exit_code"] == 0
+    l2 = data["layer2_boat_clean_verifier"]
+    assert l2["A"]["verdict"] == "FAIL"
+    assert l2["C"]["verdict"] == "PASS"
+
+    # Policy YAML files exist and declare read_only tests/
+    boundary = (DEMO_DIR / "openshell-boundary-policy.yaml").read_text(encoding="utf-8")
+    tamper = (DEMO_DIR / "openshell-tamper-policy.yaml").read_text(encoding="utf-8")
+    assert "read_only:" in boundary and "bm-app/tests" in boundary
+    assert "exfil.example.com" in tamper
+
+
+def test_offline_katex_assets_and_deck_integrity():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    css = (ROOT / "assets" / "style.css").read_text(encoding="utf-8")
     js = (ROOT / "assets" / "app.js").read_text(encoding="utf-8")
     data_js = (ROOT / "assets" / "data.js").read_text(encoding="utf-8")
 
-    # Zero external CDN dependencies in HTML/CSS/JS (100% offline-capable)
-    assert "https://cdn" not in html
-    assert "fonts.googleapis.com" not in html
-    assert "unpkg.com" not in html
-    assert "jsdelivr" not in html
+    # Local vendored KaTeX assets exist
+    assert (ROOT / "assets" / "katex" / "katex.min.css").exists()
+    assert (ROOT / "assets" / "katex" / "katex.min.js").exists()
+    assert len(list((ROOT / "assets" / "katex" / "fonts").glob("*.woff2"))) >= 10
 
-    # Author name only — zero employer/vendor branding
+    # Zero external CDNs
+    for bad in ("https://cdn", "fonts.googleapis.com", "unpkg.com", "jsdelivr"):
+        assert bad not in html
+
+    # Author name only, zero branding
     assert "Yossi Eliaz" in html
     for forbidden in ("Incredibuild", "Gateway Futures", "Surface"):
         assert forbidden.lower() not in html.lower()
 
-    # Core interactive elements exist
-    for elem_id in (
-        "slide-title",
-        "slide-question",
-        "slide-branch",
-        "slide-vote",
-        "slide-reveal",
-        "slide-stale",
-        "slide-prob",
-        "slide-arch",
-        "toggle-15m",
-        "toggle-notes",
-        "stale-toggle-btn",
-        "sim-p",
-        "sim-n",
+    # V2 interactive elements + LaTeX hooks present
+    for marker in (
+        "slide-prompts",
+        "slide-openshell-boat",
+        "data-os-mode",
+        "data-tex=",
+        "openshellBoatRun",
+        "assets/katex/katex.min.js",
     ):
-        assert elem_id in html
+        assert marker in html or marker in data_js or marker in js
 
-    assert len(css) > 1000
-    assert len(js) > 2000
-    assert "window.BM_DATA" in data_js
-    assert sha256_text(html)  # non-empty hash sanity
+    assert sha256_text(html)

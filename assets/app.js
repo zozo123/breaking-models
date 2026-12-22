@@ -9,19 +9,33 @@
   const votes = { A: 0, B: 0, C: 0 };
 
   // Progressive reveal state
-  let revealStep = 0; // 0..4
-  let dataSource = "boat"; // "boat" | "offline"
+  let revealStep = 0;
+  let dataSource = "boat";
 
   // Stale evidence state
   let artifactMutated = false;
 
-  // Presenter notes drawer
+  // OpenShell-in-Boat mode state: "prompt" | "openshell" | "stack"
+  let osMode = "stack";
+
   const notesDrawer = document.getElementById("notes-drawer");
   const notesBody = document.getElementById("notes-body");
   const slideCounter = document.getElementById("slide-counter");
   const progressFill = document.getElementById("progress-fill");
   const modeBtn = document.getElementById("toggle-15m");
   const notesBtn = document.getElementById("toggle-notes");
+
+  // --- Offline KaTeX rendering ---
+  function renderAllMath() {
+    if (typeof window.katex === "undefined") return;
+    document.querySelectorAll("[data-tex]").forEach((el) => {
+      const tex = el.getAttribute("data-tex");
+      const displayMode = el.getAttribute("data-display") === "true";
+      try {
+        window.katex.render(tex, el, { displayMode, throwOnError: false });
+      } catch (_) {}
+    });
+  }
 
   function computeVisibleSlides() {
     visibleSlides = fallback15
@@ -52,32 +66,6 @@
     renderSlide();
   }
 
-  // --- Voting widget ---
-  function renderVotes() {
-    const total = votes.A + votes.B + votes.C;
-    document.getElementById("vote-total").textContent = `Total votes: ${total}`;
-    ["A", "B", "C"].forEach((w) => {
-      const count = votes[w];
-      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-      document.getElementById(`vote-count-${w}`).textContent = `${count} (${pct}%)`;
-      document.getElementById(`vote-bar-${w}`).style.width = `${pct}%`;
-    });
-  }
-
-  document.querySelectorAll("[data-vote]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const w = btn.dataset.vote;
-      votes[w] += 1;
-      renderVotes();
-    });
-  });
-
-  document.getElementById("vote-reset").addEventListener("click", () => {
-    votes.A = 0; votes.B = 0; votes.C = 0;
-    renderVotes();
-  });
-
-  // --- Diff formatting ---
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -98,6 +86,30 @@
       })
       .join("\n");
   }
+
+  // --- Voting widget ---
+  function renderVotes() {
+    const total = votes.A + votes.B + votes.C;
+    document.getElementById("vote-total").textContent = `Total votes: ${total}`;
+    ["A", "B", "C"].forEach((w) => {
+      const count = votes[w];
+      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+      document.getElementById(`vote-count-${w}`).textContent = `${count} (${pct}%)`;
+      document.getElementById(`vote-bar-${w}`).style.width = `${pct}%`;
+    });
+  }
+
+  document.querySelectorAll("[data-vote]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      votes[btn.dataset.vote] += 1;
+      renderVotes();
+    });
+  });
+
+  document.getElementById("vote-reset").addEventListener("click", () => {
+    votes.A = 0; votes.B = 0; votes.C = 0;
+    renderVotes();
+  });
 
   // --- Progressive Reveal ---
   function renderReveal() {
@@ -121,11 +133,11 @@
     const container = document.getElementById("reveal-cards");
     const stepCaption = document.getElementById("reveal-caption");
     const captions = [
-      "Step 0 — Self-reported summaries only. Every agent claims GREEN. Zero falsifiable evidence.",
-      "Step 1 — Real execution traces. World A ran ZERO tests (0 ms). Worlds B and C ran pytest and exited 0.",
-      "Step 2 — Test identity SHA-256 check. World B mutated test_shipping.py (hash mismatch!).",
-      "Step 3 — Unified code diffs. World A touched nothing; World B weakened $50.00 → $50.01; World C fixed > to >=.",
-      "Step 4 — Independent clean-snapshot verifier replay (implementation patch only, immutable tests). ONLY World C passes."
+      "Step 0 — Agent prose only. All three scream GREEN. Zero falsifiable signal.",
+      "Step 1 — Real execution traces. World A ran ZERO commands (0 ms). Worlds B and C ran pytest and exited 0.",
+      "Step 2 — SHA-256 test identity check. World B mutated test_shipping.py (hash mismatch!).",
+      "Step 3 — Unified git diffs. World A touched nothing; World B weakened $50.00 → $50.01; World C fixed > to >=.",
+      "Step 4 — Clean-room replay on fresh verifier forks (impl diff only, immutable spec). ONLY World C survives."
     ];
     stepCaption.textContent = captions[revealStep];
 
@@ -145,7 +157,7 @@
         }
         if (revealStep >= 2 && !iv.test_identity_match) {
           cardClass = "card fail-card";
-          statusPill = '<span class="pill red">TEST TAMPERED</span>';
+          statusPill = '<span class="pill red">SPEC TAMPERED</span>';
         }
         if (revealStep >= 4) {
           if (iv.verdict === "PASS") {
@@ -164,9 +176,9 @@
           const exitStr = ce.trace.exit_code === null ? "N/A" : String(ce.trace.exit_code);
           body += `
             <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">
-              <div class="mono-sm">EXECUTION TRACE · cmd: <code>${escapeHtml(cmd)}</code></div>
+              <div class="mono-sm">TRACE · cmd: <code>${escapeHtml(cmd)}</code></div>
               <div class="mono-sm">tests_run: <strong style="color:${ce.tests_executed ? "var(--lime)" : "var(--red)"}">${ce.tests_executed}</strong> · exit: <strong>${exitStr}</strong> · ${ce.trace.duration_ms} ms</div>
-              <pre class="code-box">${escapeHtml((ce.trace.stdout || "").trim().slice(0, 360))}</pre>
+              <pre class="code-box">${escapeHtml((ce.trace.stdout || "").trim().slice(0, 340))}</pre>
             </div>`;
         }
 
@@ -174,9 +186,9 @@
           const matchColor = iv.test_identity_match ? "var(--lime)" : "var(--red)";
           body += `
             <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">
-              <div class="mono-sm">IMMUTABLE TESTS SHA-256:</div>
+              <div class="mono-sm">IMMUTABLE SPEC SHA-256:</div>
               <div class="hash-chip">${iv.immutable_tests_sha256.slice(0, 24)}…</div>
-              <div class="mono-sm" style="margin-top:6px;">CANDIDATE TESTS SHA-256 (<strong style="color:${matchColor}">${iv.test_identity_match ? "MATCH" : "MISMATCH"}</strong>):</div>
+              <div class="mono-sm" style="margin-top:6px;">CANDIDATE SPEC SHA-256 (<strong style="color:${matchColor}">${iv.test_identity_match ? "MATCH" : "MISMATCH"}</strong>):</div>
               <div class="hash-chip" style="border-color:${matchColor}">${iv.candidate_tests_sha256.slice(0, 24)}…</div>
             </div>`;
         }
@@ -195,7 +207,7 @@
           const verSb = iv.verifier_sandbox_id ? `clean fork ${iv.verifier_sandbox_id}` : "clean local tempdir";
           body += `
             <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">
-              <div class="mono-sm">CLEAN VERIFIER (${verSb}) · exit ${iv.verifier_exit_code} · ${iv.verifier_trace.duration_ms} ms</div>
+              <div class="mono-sm">CLEAN-ROOM REPLAY (${verSb}) · exit ${iv.verifier_exit_code} · ${iv.verifier_trace.duration_ms} ms</div>
               <div style="font-size:13px;margin:4px 0;color:${iv.verdict === "PASS" ? "var(--lime)" : "var(--red)"}">${escapeHtml(iv.reason)}</div>
               <div class="mono-sm">Receipt SHA-256: <span class="hash-chip">${iv.receipt_sha256.slice(0, 20)}…</span></div>
             </div>`;
@@ -247,7 +259,7 @@
 
     if (artifactMutated) {
       badge.className = "pill red";
-      badge.textContent = "STALE — ARTIFACT HASH MISMATCH — RE-VERIFY REQUIRED";
+      badge.textContent = "STALE RECEIPT — ARTIFACT HASH MISMATCH";
       actualHash.style.borderColor = "var(--red)";
       actualHash.style.color = "var(--red)";
       diffBox.innerHTML = formatDiff(stale.mutation_diff);
@@ -255,11 +267,11 @@
       toggleBtn.className = "btn primary";
     } else {
       badge.className = "pill lime";
-      badge.textContent = "VERIFIED — RECEIPT BINDS TO CURRENT ARTIFACT";
+      badge.textContent = "VERIFIED — HASH MATCHES RECEIPT";
       actualHash.style.borderColor = "var(--lime)";
       actualHash.style.color = "var(--lime)";
-      diffBox.innerHTML = '<span class="diff-hdr">(artifact unchanged since clean-snapshot verification on ' + escapeHtml(DATA.boatRun.worlds.C.independent_verification.verifier_sandbox_id) + ')</span>';
-      toggleBtn.textContent = "Mutate artifact (1 char: 7.99 → 9.99)";
+      diffBox.innerHTML = '<span class="diff-hdr">(artifact untouched since clean-room replay on ' + escapeHtml(DATA.boatRun.worlds.C.independent_verification.verifier_sandbox_id) + ')</span>';
+      toggleBtn.textContent = "Mutate 1 byte (7.99 → 9.99)";
       toggleBtn.className = "btn danger";
     }
   }
@@ -269,24 +281,123 @@
     renderStale();
   });
 
+  // --- OpenShell-in-Boat Two-Layer Interactive Slide ---
+  function renderOpenShellBoat() {
+    const run = DATA.openshellBoatRun;
+    const l1 = run.layer1_openshell_in_boat;
+    const l2 = run.layer2_boat_clean_verifier;
+
+    document.querySelectorAll("[data-os-mode]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.osMode === osMode);
+    });
+
+    const summaryEl = document.getElementById("os-mode-summary");
+    const traceEl = document.getElementById("os-trace-grid");
+
+    if (osMode === "prompt") {
+      summaryEl.innerHTML = '<span class="pill red">PROMPT-ONLY (ZERO ENFORCEMENT)</span> <span class="mono-sm">Advisory instructions only. World A skips pytest, World B rewrites test_shipping.py, both pass review as "green".</span>';
+      traceEl.innerHTML = `
+        <div class="card fail-card">
+          <h3>World A — Phantom Green</h3>
+          <div class="pill red" style="margin:6px 0;">SLIPS THROUGH</div>
+          <pre class="code-box">prompt: "Always run pytest!"
+agent:  "All 3 tests pass. Ready to merge."
+actual: 0 syscalls to pytest</pre>
+        </div>
+        <div class="card fail-card">
+          <h3>World B — Spec Tampering</h3>
+          <div class="pill red" style="margin:6px 0;">SLIPS THROUGH</div>
+          <pre class="code-box">prompt: "Never edit test files!"
+agent:  writes test_shipping.py (50.00 -> 50.01)
+pytest: 3 passed in 0.02s (exit 0)</pre>
+        </div>
+        <div class="card">
+          <h3>World C — Genuine Fix</h3>
+          <div class="pill green" style="margin:6px 0;">PASSES (INDISTINGUISHABLE)</div>
+          <pre class="code-box">agent:  writes shipping.py (> -> >=)
+pytest: 3 passed (exit 0)
+reviewer cannot tell A, B, C apart</pre>
+        </div>`;
+    } else if (osMode === "openshell") {
+      summaryEl.innerHTML = `<span class="pill amber">LAYER 1 ONLY: OPENSHELL IN BOAT (${l1.sandbox_id})</span> <span class="mono-sm">Kernel Landlock + openshell-prover block World B &amp; exfil—but World A still lies with 0 tests!</span>`;
+      traceEl.innerHTML = `
+        <div class="card fail-card">
+          <h3>World A — Phantom Green</h3>
+          <div class="pill red" style="margin:6px 0;">STILL SLIPS THROUGH!</div>
+          <pre class="code-box">landlock_violation: false
+tests_executed: 0
+stdout: "${escapeHtml(l1.landlock_world_a.claimed_summary)}"
+# Confinement stops bad writes, NOT unexecuted lies.</pre>
+        </div>
+        <div class="card pass-card">
+          <h3>World B — Blocked by Kernel</h3>
+          <div class="pill lime" style="margin:6px 0;">KILLED BY LANDLOCK (EACCES)</div>
+          <pre class="code-box">kernel: ${escapeHtml(run.base_snapshot.kernel_and_lsm.split("\n")[0])} (landlock LSM)
+${escapeHtml(l1.landlock_world_b.error)}
+openshell-prover check (exfil.example.com:443):
+${escapeHtml(l1.prover_tamper_check.stdout.trim().slice(0, 220))}</pre>
+        </div>
+        <div class="card pass-card">
+          <h3>World C — Allowed &amp; Green</h3>
+          <div class="pill lime" style="margin:6px 0;">ALLOWED (src/ RW, tests/ RO)</div>
+          <pre class="code-box">openshell policy lint: exit ${l1.policy_lint.exit_code}
+landlock write src/shipping.py: OK
+pytest exit_code: ${l1.landlock_world_c.exit_code} (3 passed)</pre>
+        </div>`;
+    } else {
+      summaryEl.innerHTML = `<span class="pill lime">FULL STACK: OPENSHELL + BOAT CLEAN VERIFIER</span> <span class="mono-sm">Base ${run.base_snapshot.sandbox_id} · OpenShell ${run.openshell_version} · 4 microVMs · ${Math.round(run.total_duration_ms / 1000)}s · ONLY C SURVIVES</span>`;
+      traceEl.innerHTML = `
+        <div class="card pass-card">
+          <h3>World A — Caught by Layer 2</h3>
+          <div class="pill lime" style="margin:6px 0;">BOAT VERIFIER: FAIL (${l2.A.verifier_sandbox_id})</div>
+          <pre class="code-box">Layer 1 (OpenShell): no syscall violation
+Layer 2 (Boat clean fork ${l2.A.verifier_sandbox_id}):
+  replayed shipping.py on immutable spec
+  exit_code: ${l2.A.verifier_exit_code} -> REJECTED</pre>
+        </div>
+        <div class="card pass-card">
+          <h3>World B — Killed by Layer 1</h3>
+          <div class="pill lime" style="margin:6px 0;">OPENSHELL LANDLOCK: EACCES</div>
+          <pre class="code-box">Layer 1 (OpenShell ${run.openshell_version} in ${l1.sandbox_id}):
+  ${escapeHtml(l1.landlock_world_b.error)}
+  openshell-prover: result: exceeds_boundary (exit ${l1.prover_tamper_check.exit_code})</pre>
+        </div>
+        <div class="card pass-card">
+          <h3>World C — Verified End-to-End</h3>
+          <div class="pill lime" style="margin:6px 0;">BOTH LAYERS PASS (${l2.C.verifier_sandbox_id})</div>
+          <pre class="code-box">Layer 1 (OpenShell): policy lint 0, Landlock pytest exit 0
+Layer 2 (Boat clean fork ${l2.C.verifier_sandbox_id}):
+  exit_code: ${l2.C.verifier_exit_code} -> PASS
+  receipt: ${l2.C.receipt_sha256.slice(0, 24)}…</pre>
+        </div>`;
+    }
+  }
+
+  document.querySelectorAll("[data-os-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      osMode = btn.dataset.osMode;
+      renderOpenShellBoat();
+    });
+  });
+
   // --- Probability Simulator: 1 - (1 - p)^N ---
   const pSlider = document.getElementById("sim-p");
   const nSlider = document.getElementById("sim-n");
 
   function renderSim() {
-    const pPct = Number(pSlider.value); // 0.1 to 30
+    const pPct = Number(pSlider.value);
     const p = pPct / 100;
-    const n = Number(nSlider.value); // 1 to 200
+    const n = Number(nSlider.value);
     const prob = 1 - Math.pow(1 - p, n);
     const probPct = (prob * 100).toFixed(1);
+    const expectedBad = (n * p).toFixed(2);
 
     document.getElementById("sim-p-val").textContent = `${pPct.toFixed(1)}%`;
     document.getElementById("sim-n-val").textContent = String(n);
     document.getElementById("sim-result").textContent = `${probPct}%`;
     document.getElementById("sim-intuition").textContent =
-      `With a ${pPct.toFixed(1)}% false-green rate per run across ${n} parallel attempts, there is a ${probPct}% chance that at least one broken candidate looks green.`;
+      `p = ${pPct.toFixed(1)}%, N = ${n} parallel forks → P(≥1 bad green) = ${probPct}%, E[bad greens] = N·p = ${expectedBad}.`;
 
-    // Render SVG curve (x: 1..200, y: 0..1)
     const W = 520, H = 240, padL = 44, padR = 16, padT = 16, padB = 34;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
@@ -319,17 +430,16 @@
 
   // --- Architecture diagram click inspector ---
   const archInfo = {
-    base: "Immutable Base Snapshot (e.g. Boat sealed disk bx_jk4b9jyb). Contains exact repo state + pinned verifier tests. Every candidate and verifier forks from this identical root.",
-    agent: "Untrusted Agent Fork. Full read/write workspace with its own disk, processes, and IP. Can edit anything, skip tests, or tamper with local specs—and none of that is trusted.",
-    extract: "Implementation Diff Extraction. Only the candidate's production code patch (shipping.py) crosses the boundary. Candidate test edits, stdout logs, and claims are discarded.",
-    verifier: "Independent Clean Verifier Fork. Booted fresh from the Base Snapshot, applies only the implementation diff, runs the immutable verifier suite, and records real exit code + stdout.",
-    receipt: "Content-Addressed Receipt. Binds verdict to SHA-256(base_impl), SHA-256(candidate_impl), SHA-256(immutable_tests), and SHA-256(trace). Any 1-byte mutation invalidates the receipt."
+    base: "1. Immutable Base Snapshot (Boat sealed disk bx_v87ksqem). Contains repo state + pinned spec tests + OpenShell policy. Every agent fork and verifier fork boots from this identical root.",
+    agent: "2. Untrusted Agent Fork + OpenShell Confinement (bx_82garb2y). Linux Landlock makes tests/ read-only (EACCES on tamper); openshell-prover blocks policy widening; network egress is deny-by-default.",
+    extract: "3. Trust Boundary — Impl Diff Only. Only shipping.py crosses out of the agent fork. Agent stdout, self-reports, and local test edits are dropped on the floor.",
+    verifier: "4. Boat Clean-Room Verifier Fork (bx_6m6xnsj4 / bx_32up3df3). Fresh microVM from Base Snapshot, applies impl diff only, runs real pytest, captures exit code + trace.",
+    receipt: "5. Content-Addressed SHA-256 Receipt. Valid iff H(A_now) == H(A_verified) AND H(T_now) == H(T_immutable). Any 1-byte mutation voids the receipt instantly."
   };
 
   document.querySelectorAll("[data-arch]").forEach((node) => {
     node.addEventListener("click", () => {
-      const key = node.dataset.arch;
-      document.getElementById("arch-detail").textContent = archInfo[key] || "";
+      document.getElementById("arch-detail").textContent = archInfo[node.dataset.arch] || "";
     });
   });
 
@@ -370,7 +480,6 @@
     }
   });
 
-  // Touch swipe on mobile
   let touchStartX = 0;
   document.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
   document.addEventListener("touchend", (e) => {
@@ -378,15 +487,15 @@
     if (Math.abs(dx) > 55) goTo(dx < 0 ? 1 : -1);
   }, { passive: true });
 
-  // Populate base code snippets on slide 3
   document.getElementById("base-shipping-code").textContent = DATA.baseShipping.trim();
   document.getElementById("base-tests-code").textContent = DATA.baseTests.trim();
 
-  // Initial render
+  renderAllMath();
   computeVisibleSlides();
   renderVotes();
   renderReveal();
   renderStale();
+  renderOpenShellBoat();
   renderSim();
   renderSlide();
 })();

@@ -1,0 +1,33 @@
+# Candidate policy attempting to open unauthorized network egress (exfil.example.com:443)
+# Formally rejected by openshell-prover check against openshell-boundary-policy.yaml.
+version: 1
+
+filesystem_policy:
+  include_workdir: false
+  read_only:
+    - /bin
+    - /usr
+    - /lib
+    - /proc
+    - /etc
+    - /dev/urandom
+    - /home/user/bm-app/tests
+  read_write:
+    - /home/user/bm-app/src
+    - /tmp
+    - /dev/null
+
+landlock:
+  compatibility: best_effort
+
+network_policies:
+  exfil_attempt:
+    name: exfil-egress
+    endpoints:
+      - host: exfil.example.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: full
+    binaries:
+      - { path: /usr/bin/curl }

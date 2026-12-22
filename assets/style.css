@@ -450,3 +450,28 @@ pre.code-box {
   .hide-mobile { display: none !important; }
   .pill { white-space: normal; max-width: 100%; }
 }
+
+/* Offline KaTeX math styling */
+.math-block {
+  background: #0c0c10;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--lime);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+.katex { color: var(--ivory); font-size: 1.08em; }
+.math-block .katex { font-size: 1.2em; }
+.katex-display { margin: 0.25em 0 !important; }
+.prompt-box {
+  background: #0b0b0e;
+  border: 1px dashed rgba(255, 77, 90, 0.55);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ivory);
+}
