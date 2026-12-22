@@ -322,3 +322,28 @@ def test_v5_visual_svgs_and_interactive_walkthroughs():
     assert html.count("data-explain-toggle=") >= 3
     assert "data-explain-toggle" in app_js
     assert "\\frac{r}{r + (1-r)q}" in html or r"\frac{r}{r + (1-r)q}" in html or r"\mathrm{PPV}" in html
+
+def test_v6_latex_beamer_slides_and_links():
+    tex_path = ROOT / "slides" / "breaking-models-slides.tex"
+    pdf_path = ROOT / "slides" / "breaking-models-slides.pdf"
+    root_pdf = ROOT / "breaking-models-deck.pdf"
+    assert tex_path.exists()
+    assert pdf_path.exists()
+    assert root_pdf.exists()
+
+    tex = tex_path.read_text(encoding="utf-8")
+    assert "Yossi Eliaz" in tex
+    assert "https://github.com/zozo123/breaking-models" in tex
+    assert "breaking-models-formal.pdf" in tex
+    for forbidden in ("Incredibuild", "Gateway Futures"):
+        assert forbidden.lower() not in tex.lower()
+
+    for p in (pdf_path, root_pdf):
+        raw = p.read_bytes()
+        assert raw.startswith(b"%PDF-")
+        assert len(raw) > 50_000
+
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "https://github.com/zozo123/breaking-models" in html
+    assert "slides/breaking-models-slides.pdf" in html
+    assert "paper/breaking-models-formal.pdf" in html

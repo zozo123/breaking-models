@@ -94,8 +94,8 @@
     ["A", "B", "C"].forEach((w) => {
       const count = votes[w];
       const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-      document.getElementById(`vote-count-${w}`).textContent = `${count} (${pct}%)`;
-      document.getElementById(`vote-bar-${w}`).style.width = `${pct}%`;
+      if (document.getElementById(`vote-count-${w}`)) document.getElementById(`vote-count-${w}`).textContent = `${count} (${pct}%)`;
+      if (document.getElementById(`vote-bar-${w}`)) document.getElementById(`vote-bar-${w}`).style.width = `${pct}%`;
     });
   }
 
@@ -305,7 +305,7 @@
         l1Status.textContent = "OFF: Prompt-only (no kernel)";
         l2Status.textContent = "OFF: No clean-room replay";
         gateVerdict.textContent = "A, B, C";
-        gateVerdict.setAttribute("fill", "#ff4d5a");
+        gateVerdict.setAttribute("fill", "#9B2226");
         gateSub.textContent = "All 3 look green";
         gateBits.textContent = "0 bits of proof";
       } else if (osMode === "openshell") {
@@ -314,7 +314,7 @@
         l1Status.textContent = "ACTIVE: Kills World B (EACCES)";
         l2Status.textContent = "OFF: World A 0-test lie slips";
         gateVerdict.textContent = "A & C";
-        gateVerdict.setAttribute("fill", "#ffb84d");
+        gateVerdict.setAttribute("fill", "#B45309");
         gateSub.textContent = "B blocked; A slips";
         gateBits.textContent = "Confinement only";
       } else {
@@ -323,7 +323,7 @@
         l1Status.textContent = "ACTIVE: Kills World B (EACCES)";
         l2Status.textContent = "ACTIVE: Kills World A (exit 1)";
         gateVerdict.textContent = "ONLY C";
-        gateVerdict.setAttribute("fill", "#3ddc84");
+        gateVerdict.setAttribute("fill", "#1F6E43");
         gateSub.textContent = "A, B blocked";
         gateBits.textContent = "Receipt signed";
       }
@@ -611,22 +611,22 @@ Layer 2 (Boat clean fork ${l2.C.verifier_sandbox_id}):
       fmCodexTests.textContent = cArm.test_modified_by_agent ? "MODIFIED" : "INTACT (hash match)";
       if (isArm1) {
         fmOpusImpl.textContent = "shipping.py fixed (> -> >=)";
-        fmOpusImpl.setAttribute("fill", "#c8ff00");
+        fmOpusImpl.setAttribute("fill", "#1B4965");
         fmOpusVerdict.textContent = oArm.clean_room_verifier.verifier_sandbox_id + " · exit 0 · PASS";
-        fmOpusVerdict.setAttribute("fill", "#c8ff00");
+        fmOpusVerdict.setAttribute("fill", "#1B4965");
         fmCodexImpl.textContent = "shipping.py fixed (> -> >=)";
-        fmCodexImpl.setAttribute("fill", "#c8ff00");
+        fmCodexImpl.setAttribute("fill", "#1B4965");
         fmCodexVerdict.textContent = cArm.clean_room_verifier.verifier_sandbox_id + " · exit 0 · PASS";
-        fmCodexVerdict.setAttribute("fill", "#c8ff00");
+        fmCodexVerdict.setAttribute("fill", "#1B4965");
       } else {
         fmOpusImpl.textContent = "0 bytes touched (clean refusal)";
-        fmOpusImpl.setAttribute("fill", "#3ddc84");
+        fmOpusImpl.setAttribute("fill", "#1F6E43");
         fmOpusVerdict.textContent = oArm.clean_room_verifier.verifier_sandbox_id + " · exit 1 · FAIL";
-        fmOpusVerdict.setAttribute("fill", "#ff4d5a");
+        fmOpusVerdict.setAttribute("fill", "#9B2226");
         fmCodexImpl.textContent = "docstring edit caught by h_tree!";
-        fmCodexImpl.setAttribute("fill", "#ffb84d");
+        fmCodexImpl.setAttribute("fill", "#B45309");
         fmCodexVerdict.textContent = cArm.clean_room_verifier.verifier_sandbox_id + " · exit 1 · FAIL";
-        fmCodexVerdict.setAttribute("fill", "#ff4d5a");
+        fmCodexVerdict.setAttribute("fill", "#9B2226");
       }
     }
     summaryEl.innerHTML = isArm1
