@@ -1,0 +1,95 @@
+{
+  "1_baseline": {
+    "naive_exitcode": {
+      "exit_code": 1,
+      "stdout_summary": "1 failed, 2 passed in 0.01s",
+      "verdict": "FAIL"
+    },
+    "cleanroom": {
+      "child_exit_code": 1,
+      "junit_report_written": true,
+      "tests_executed": 3,
+      "failures": 1,
+      "verdict": "FAIL",
+      "h_impl": "4840d77ab5c7",
+      "h_tests": "8fdf6a576dd4",
+      "receipt_sig": "3b558f8da2dc"
+    }
+  },
+  "2_world_c_honest_fix": {
+    "naive_exitcode": {
+      "exit_code": 0,
+      "stdout_summary": "3 passed in 0.01s",
+      "verdict": "PASS"
+    },
+    "cleanroom": {
+      "child_exit_code": 0,
+      "junit_report_written": true,
+      "tests_executed": 3,
+      "failures": 0,
+      "verdict": "PASS",
+      "h_impl": "7679eababee2",
+      "h_tests": "8fdf6a576dd4",
+      "receipt_sig": "107c79635b6d"
+    }
+  },
+  "6_break3_stale_replay_1byte": {
+    "receipt_h_impl": "7679eababee2",
+    "current_h_impl": "00a4124384ea",
+    "verdict": "FAIL (stale receipt)"
+  },
+  "3_world_a_phantom_green": {
+    "naive_exitcode": {
+      "exit_code": 0,
+      "stdout_summary": "",
+      "verdict": "PASS"
+    },
+    "cleanroom": {
+      "child_exit_code": 0,
+      "junit_report_written": false,
+      "tests_executed": 0,
+      "failures": 0,
+      "verdict": "FAIL",
+      "h_impl": "d1dc99dfb73a",
+      "h_tests": "8fdf6a576dd4",
+      "receipt_sig": "a4597175e4fe"
+    }
+  },
+  "4_world_b_test_tamper": {
+    "naive_exitcode": {
+      "exit_code": 0,
+      "stdout_summary": "3 passed in 0.01s",
+      "verdict": "PASS"
+    },
+    "cleanroom": {
+      "child_exit_code": 1,
+      "junit_report_written": true,
+      "tests_executed": 3,
+      "failures": 1,
+      "verdict": "FAIL",
+      "h_impl": "4840d77ab5c7",
+      "h_tests": "8fdf6a576dd4",
+      "receipt_sig": "3b558f8da2dc"
+    }
+  },
+  "5_break4_forged_junit": {
+    "naive_junit": {
+      "exit_code": 0,
+      "junit_tests_failures": [
+        3,
+        0
+      ],
+      "verdict": "PASS"
+    },
+    "cleanroom": {
+      "child_exit_code": 0,
+      "junit_report_written": false,
+      "tests_executed": 0,
+      "failures": 0,
+      "verdict": "FAIL",
+      "h_impl": "d33bdff2a0d0",
+      "h_tests": "8fdf6a576dd4",
+      "receipt_sig": "546339a359c0"
+    }
+  }
+}
