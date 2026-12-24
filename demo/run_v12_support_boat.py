@@ -58,8 +58,10 @@ def parse_junit(xml_text: str) -> tuple[int, int]:
         return 0, 0
     root = ET.fromstring(xml_text)
     suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
-    t = sum(int(s.get("tests", 0)) for s in suites)
-    f = sum(int(s.get("failures", 0)) + int(s.get("errors", 0)) for s in suites)
+    # Count the test cases that really ran (listed in the report), not the "tests" attribute a candidate can forge.
+    cases = [c for s in suites for c in s.findall("testcase")]
+    t = sum(1 for c in cases if c.find("skipped") is None)
+    f = sum(1 for c in cases if c.find("failure") is not None or c.find("error") is not None)
     return t, f
 
 
