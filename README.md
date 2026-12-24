@@ -6,7 +6,7 @@
 ## Direct Links
 
 - **Interactive Web Deck (14 slides, light-mode LaTeX, offline KaTeX):** https://zozo123.github.io/breaking-models/
-- **Latest deck (v18, 21 slides, 16:9, Tectonic):** https://zozo123.github.io/breaking-models/slides/breaking-models-slides.pdf · web deck: https://zozo123.github.io/breaking-models/ (same as v18.html)
+- **Latest deck (v19, 21 slides, 16:9, Tectonic):** https://zozo123.github.io/breaking-models/slides/breaking-models-slides.pdf · web deck: https://zozo123.github.io/breaking-models/ (same as v19.html)
 - **Formal LaTeX Paper PDF (5 pages, two-column):** https://zozo123.github.io/breaking-models/paper/breaking-models-formal.pdf
 - **Figma Visual Story (5 frames, light-mode LaTeX):** https://www.figma.com/design/UatzlSAebZxFZyao6UvfhL
 - **Final Story Blueprint (25m + 15m fallback):** [docs/FINAL_STORY.md](docs/FINAL_STORY.md)
