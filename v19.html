@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chain of Custody for Code — Yossi Eliaz (v19)</title>
+  <meta name="author" content="Yossi Eliaz" />
+  <style>
+    :root { --paper:#FCFCFD; --ink:#141416; --muted:#86868B; --hair:#E2E2E7; --accent:#0066CC; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; background:#EDEDF0; color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"Inter","Lato","Helvetica Neue",Arial,sans-serif; }
+    body { display:flex; flex-direction:column; }
+    header.kbar { display:flex; align-items:center; gap:14px; padding:10px 18px; background:var(--paper); border-bottom:1px solid var(--hair); font-size:13px; }
+    header.kbar .brand { font-weight:700; }
+    header.kbar .muted { color:var(--muted); }
+    header.kbar nav { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    header.kbar a, header.kbar button { font:inherit; color:var(--ink); text-decoration:none; border:1px solid var(--hair); background:#fff; border-radius:999px; padding:5px 11px; cursor:pointer; }
+    header.kbar a.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    header.kbar button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+    #counter { color:var(--muted); font-variant-numeric:tabular-nums; min-width:56px; text-align:right; }
+    main.kstage { flex:1; display:flex; align-items:center; justify-content:center; padding:18px; min-height:0; }
+    .kslide { display:none; width:min(100%, calc((100vh - 120px) * 16 / 9)); aspect-ratio:16/9; box-shadow:0 8px 30px rgba(0,0,0,.10); background:var(--paper); }
+    .kslide.active { display:block; }
+    .kslide img { width:100%; height:100%; display:block; }
+    footer.kfoot { display:flex; justify-content:space-between; align-items:center; padding:8px 18px; background:var(--paper); border-top:1px solid var(--hair); font-size:12px; color:var(--muted); }
+    footer.kfoot button { font:inherit; border:1px solid var(--hair); background:#fff; border-radius:999px; padding:4px 12px; cursor:pointer; color:var(--ink); }
+    body.present header.kbar, body.present footer.kfoot { display:none; }
+    body.present main.kstage { padding:0; background:#111; }
+    body.present .kslide { width:min(100vw, calc(100vh * 16 / 9)); box-shadow:none; }
+  </style>
+</head>
+<body>
+  <header class="kbar">
+    <span class="brand">Breaking Models (v19)</span>
+    <span class="muted">Chain of Custody for Code · Yossi Eliaz</span>
+    <nav>
+      <button id="mode" type="button" title="Toggle 15-minute core (F)">25m Full</button>
+      <a class="primary" href="slides/breaking-models-v19.pdf" target="_blank" rel="noopener">PDF</a>
+      <a href="v12.html">v12 Deck</a>
+      <a href="https://github.com/zozo123/breaking-models" target="_blank" rel="noopener">GitHub</a>
+      <span id="counter">1 / 21</span>
+    </nav>
+  </header>
+  <main class="kstage" id="stage">
+    <section class="kslide active" data-n="1" data-core15="true" aria-label="Slide 1">
+      <img src="assets/v19/slide-01.png" alt="BREAKING MODELS ∙ HACKER DOJO, SANTA CLARA ∙ DEC 27, 2026 Chain of Custody for Code." width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="2" data-core15="true" aria-label="Slide 2">
+      <img src="assets/v19/slide-02.png" alt="ACT I ∙ WHY CUSTODY MATTERS Would you trust evidence left with a suspect? FORENSICS &amp; LAW" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="3" data-core15="true" aria-label="Slide 3">
+      <img src="assets/v19/slide-03.png" alt="ACT I ∙ EXHIBIT A ∙ THE AGENT’S MESSAGE “Fixed the delivery support agent’s auto‐refund guard (refund_policy.py)." width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="4" data-core15="false" aria-label="Slide 4">
+      <img src="assets/v19/slide-04.png" alt="ACT I ∙ RUNNING EXAMPLE (ILLUSTRATION, NOT UBER/DOORDASH CODE) Missing .lower(): $24 auto‐refund on delivered." width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="5" data-core15="true" aria-label="Slide 5">
+      <img src="assets/v19/slide-05.png" alt="ACT I ∙ WHICH RUN FIXED THE REFUND GUARD? Three runs, all with the same green badge Base snapshot: refund_policy.py auto-refunds $24.00 on ”DELIVERED” · 1 faile" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="6" data-core15="true" aria-label="Slide 6">
+      <img src="assets/v19/slide-06.png" alt="ACT II ∙ VISUAL MATH: FLUENT OUTPUT When outputs are fluent, review is close to a coin flip" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="7" data-core15="true" aria-label="Slide 7">
+      <img src="assets/v19/slide-07.png" alt="ACT II ∙ VISUAL MATH: POSITIVE PREDICTIVE VALUE (PPV) Half of green badges can be false greens 40 green" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="8" data-core15="true" aria-label="Slide 8">
+      <img src="assets/v19/slide-08.png" alt="ACT II ∙ VISUAL MATH: ILLUSTRATIVE IID COMPOUNDING, PR(≥ 1) = 1 − (1 − P)N 100 swarm agents: 0.8% becomes 55.2% All N = 100 clean:" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="9" data-core15="false" aria-label="Slide 9">
+      <img src="assets/v19/slide-09.png" alt="ACT II ∙ ECONOMICS MEETS AGENTS ∙ GRAY SWAN, DEC 2026 Goodhart’s Law in production: up to 62.8% reward hacking" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="10" data-core15="true" aria-label="Slide 10">
+      <img src="assets/v19/slide-10.png" alt="ACT III ∙ TWO REAL AGENTS, ONE RECORDED RUN EACH The agent’s tests passed. Ours failed. We asked two AI agents to refund every order under $25." width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="11" data-core15="false" aria-label="Slide 11">
+      <img src="assets/v19/slide-11.png" alt="ACT III ∙ ACCOUNTING, AVIATION, AND SYSTEMS SECURITY In accounting, aviation and security, the actor does not grade its own work" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="12" data-core15="true" aria-label="Slide 12">
+      <img src="assets/v19/slide-12.png" alt="ACT III ∙ MAIN IDEA Alignment is probabilistic. Alignment: whether a model does what people want." width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="13" data-core15="true" aria-label="Slide 13">
+      <img src="assets/v19/slide-13.png" alt="ACT IV ∙ WE ATTACKED OUR OWN CHECKER Exit code 0 can mean zero tests ran. Our checker tests the agent’s code. Two tricks fooled it." width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="14" data-core15="false" aria-label="Slide 14">
+      <img src="assets/v19/slide-14.png" alt="ACT IV ∙ TWO‐LAYER TRUSTED COMPUTING BASE Block test edits and prove the tests ran LAYER 1 · CONFINEMENT (OpenShell 0.1.13 + Landlock)" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="15" data-core15="true" aria-label="Slide 15">
+      <img src="assets/v19/slide-15.png" alt="ACT IV ∙ 4‐TIER DEFENSE LADDER ∙ TIER 3 RE‐VERIFIED ON BOAT, RECORDED stronger TCB Read‐only tests do not prove the tests ran" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="16" data-core15="true" aria-label="Slide 16">
+      <img src="assets/v19/slide-16.png" alt="ACT IV ∙ CRYPTOGRAPHIC ARTIFACT BINDING ∙ BOAT COW HASHES, RECORDED A 1‐byte edit breaks the signed receipt A receipt records fingerprints of the code and the t" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="17" data-core15="false" aria-label="Slide 17">
+      <img src="assets/v19/slide-17.png" alt="ACT IV ∙ FRONTIER BUILDERS ON X ∙ PRIMARY POSTS, 2026 Checks in code, not written standards Poteto @poteto" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="18" data-core15="false" aria-label="Slide 18">
+      <img src="assets/v19/slide-18.png" alt="ACT IV ∙ DETERMINISTIC CHECKS AT SWARM SCALE Chain of custody inside your agent pipeline." width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="19" data-core15="true" aria-label="Slide 19">
+      <img src="assets/v19/slide-19.png" alt="ACT V ∙ VERDICT: DEFAULTS THAT DRIVE Q → 0 Four rules to apply now 1 Separate proposer from verifier. (Clean-room fork)" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="20" data-core15="true" aria-label="Slide 20">
+      <img src="assets/v19/slide-20.png" alt="ACT V ∙ CLOSING If the tested code can change the evidence, the evidence" width="1008" height="567" />
+    </section>
+    <section class="kslide" data-n="21" data-core15="false" aria-label="Slide 21">
+      <img src="assets/v19/slide-21.png" alt="APPENDIX ∙ FIELD GUIDE &amp; QUICK REFERENCE Glossary False green: pass badge emitted while the bug" width="1008" height="567" />
+    </section>
+  </main>
+  <footer class="kfoot">
+    <div><button id="prev" type="button">← Prev</button> <button id="next" type="button">Next →</button></div>
+    <div>Keys: ← / → navigate · F = 15m core · P = present</div>
+  </footer>
+  <script>
+    (function () {
+      var slides = Array.from(document.querySelectorAll('.kslide'));
+      var counter = document.getElementById('counter');
+      var mode = document.getElementById('mode');
+      var core = false, idx = 0;
+      function vis() { return core ? slides.filter(function (s) { return s.dataset.core15 === 'true'; }) : slides; }
+      function render() {
+        var v = vis();
+        if (idx >= v.length) idx = v.length - 1;
+        if (idx < 0) idx = 0;
+        slides.forEach(function (s) { s.classList.remove('active'); });
+        v[idx].classList.add('active');
+        counter.textContent = (idx + 1) + ' / ' + v.length;
+        mode.textContent = core ? '15m Core: ON' : '25m Full';
+        mode.classList.toggle('on', core);
+        history.replaceState(null, '', '#' + v[idx].dataset.n);
+      }
+      function go(d) { var v = vis(); idx = Math.max(0, Math.min(v.length - 1, idx + d)); render(); }
+      function fromHash() {
+        var n = parseInt(location.hash.slice(1), 10);
+        if (!n) return;
+        var v = vis(), k = v.findIndex(function (s) { return +s.dataset.n === n; });
+        if (k >= 0) idx = k;
+      }
+      document.getElementById('next').onclick = function () { go(1); };
+      document.getElementById('prev').onclick = function () { go(-1); };
+      mode.onclick = function () { core = !core; idx = 0; render(); };
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+        else if (e.key === 'f' || e.key === 'F') { core = !core; idx = 0; render(); }
+        else if (e.key === 'p' || e.key === 'P') { document.body.classList.toggle('present'); }
+        else if (e.key === 'Home') { idx = 0; render(); }
+        else if (e.key === 'End') { idx = vis().length - 1; render(); }
+      });
+      fromHash(); render();
+    })();
+  </script>
+</body>
+</html>
